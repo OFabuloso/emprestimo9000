@@ -1,0 +1,184 @@
+// Peças de interface reutilizadas pelas telas: ícones, modal, avisos, campos de formulário.
+import { esc } from './format.js';
+
+/* ---------- Ícones (traço 2px, 24x24) ---------- */
+
+const PATHS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-.5A5.5 5.5 0 0 1 8 14h2a5.5 5.5 0 0 1 5.5 5.5v.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M21.5 20v-.5a5.5 5.5 0 0 0-3.5-5.1"/>',
+  money: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  whatsapp: '<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 9.2c.3 2.5 2.3 4.6 4.9 5.3l1.1-1.2 1.6.7-.3 1.6c-3.8.4-8-3.7-7.6-7.6l1.6-.3.7 1.6z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  edit: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  download: '<path d="M12 3.5v11M7 10l5 5 5-5M4 20.5h16"/>',
+  upload: '<path d="M12 15.5v-11M7 9l5-5 5 5M4 20.5h16"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  right: '<path d="M9.5 6l6 6-6 6"/>',
+  left: '<path d="M14.5 6l-6 6 6 6"/>',
+  alert: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.01"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.3c-.4-.9-1.3-1.3-2.5-1.3-1.5 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4.2 0 1.1-1 1.9-2.5 1.9-1.2 0-2.2-.5-2.6-1.4M12 6.5V8M12 16v1.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  phone: '<path d="M5 3.5h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5 1.5 1.5 0 0 1 5 3.5z"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+};
+
+export function icon(nome, cls = '') {
+  return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[nome] || ''}</svg>`;
+}
+
+/* ---------- Componentes simples ---------- */
+
+const STATUS = {
+  paga: ['ok', 'Paga'],
+  quitado: ['ok', 'Quitado'],
+  'em-dia': ['info', 'Em dia'],
+  aberta: ['neutral', 'Aberta'],
+  parcial: ['info', 'Parcial'],
+  hoje: ['warn', 'Vence hoje'],
+  atrasada: ['danger', 'Atrasada'],
+  atrasado: ['danger', 'Em atraso'],
+};
+
+export function badge(status, texto) {
+  const [tipo, rotulo] = STATUS[status] || ['neutral', status];
+  return `<span class="badge badge-${tipo}">${esc(texto || rotulo)}</span>`;
+}
+
+export function avatar(nome) {
+  const ini = String(nome || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  return `<span class="avatar" aria-hidden="true">${esc(ini)}</span>`;
+}
+
+export function progresso(feito, total) {
+  const pct = total ? Math.round((feito / total) * 100) : 0;
+  return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feito}"><span style="width:${pct}%"></span></div>`;
+}
+
+export function vazio({ ic = 'money', titulo, texto = '', acoes = '' }) {
+  return `<div class="empty">${icon(ic, 'empty-ic')}<h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}${acoes ? `<div class="empty-actions">${acoes}</div>` : ''}</div>`;
+}
+
+// Campo de formulário com rótulo, ajuda e espaço para erro.
+export function campo({ name, label, value = '', type = 'text', ajuda = '', attrs = '', opcoes = null, prefixo = '', sufixo = '', cls = '' }) {
+  const id = `f-${name}`;
+  let input;
+  if (opcoes) {
+    input = `<select id="${id}" name="${name}" ${attrs}>${opcoes.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(value) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  } else if (type === 'textarea') {
+    input = `<textarea id="${id}" name="${name}" rows="3" ${attrs}>${esc(value)}</textarea>`;
+  } else {
+    input = `<input id="${id}" name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`;
+  }
+  if (prefixo || sufixo) {
+    input = `<div class="input-group">${prefixo ? `<span class="affix">${esc(prefixo)}</span>` : ''}${input}${sufixo ? `<span class="affix">${esc(sufixo)}</span>` : ''}</div>`;
+  }
+  return `<div class="field ${cls}" data-campo="${name}"><label for="${id}">${esc(label)}</label>${input}${ajuda ? `<small class="help">${esc(ajuda)}</small>` : ''}<small class="error" aria-live="polite"></small></div>`;
+}
+
+export function lerForm(form) {
+  const out = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === 'checkbox') out[el.name] = el.checked;
+    else if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; }
+    else out[el.name] = el.value;
+  }
+  return out;
+}
+
+export function mostrarErros(form, erros = {}) {
+  form.querySelectorAll('.field').forEach((f) => {
+    const msg = erros[f.dataset.campo] || '';
+    f.classList.toggle('has-error', !!msg);
+    const el = f.querySelector('.error');
+    if (el) el.textContent = msg;
+  });
+  const primeiro = Object.keys(erros)[0];
+  if (primeiro) form.querySelector(`[name="${primeiro}"]`)?.focus();
+}
+
+/* ---------- Avisos rápidos ---------- */
+
+export function toast(msg, { tipo = 'ok', link = null, ms = 5000 } = {}) {
+  const box = document.getElementById('toasts');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = `toast toast-${tipo}`;
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${esc(msg)}</span>${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.texto)}</a>` : ''}`;
+  box.appendChild(el);
+  // no máximo dois avisos na tela
+  while (box.children.length > 2) box.firstElementChild.remove();
+  setTimeout(() => el.classList.add('saindo'), ms);
+  setTimeout(() => el.remove(), ms + 400);
+}
+
+/* ---------- Modal ---------- */
+
+let aoFechar = null;
+
+export function abrirModal({ titulo, corpo, rodape = '', largo = false, onClose = null }) {
+  const dlg = document.getElementById('modal');
+  dlg.className = largo ? 'modal modal-largo' : 'modal';
+  dlg.innerHTML = `
+    <div class="modal-head"><h2>${esc(titulo)}</h2><button type="button" class="btn-icon" data-acao="fechar-modal" aria-label="Fechar">${icon('x')}</button></div>
+    <div class="modal-body">${corpo}</div>
+    ${rodape ? `<div class="modal-foot">${rodape}</div>` : ''}`;
+  aoFechar = onClose;
+  if (!dlg.open) dlg.showModal();
+  const foco = dlg.querySelector('[autofocus], input:not([type=hidden]), select, textarea, button.btn-primary');
+  foco?.focus();
+  return dlg;
+}
+
+export function fecharModal() {
+  const dlg = document.getElementById('modal');
+  if (dlg?.open) dlg.close();
+}
+
+export function iniciarModal() {
+  const dlg = document.getElementById('modal');
+  dlg.addEventListener('close', () => {
+    const fn = aoFechar;
+    aoFechar = null;
+    dlg.innerHTML = '';
+    fn?.();
+  });
+  // clique fora do conteúdo fecha
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+}
+
+// Substitui window.confirm (que trava a página) por um modal.
+export function confirmar({ titulo, texto, ok = 'Confirmar', perigo = false }) {
+  return new Promise((resolve) => {
+    let resposta = false;
+    const dlg = abrirModal({
+      titulo,
+      corpo: `<p>${esc(texto)}</p>`,
+      rodape: `<button type="button" class="btn btn-secondary" data-acao="fechar-modal">Cancelar</button>
+               <button type="button" class="btn ${perigo ? 'btn-danger' : 'btn-primary'}" id="confirmar-ok">${esc(ok)}</button>`,
+      onClose: () => resolve(resposta),
+    });
+    dlg.querySelector('#confirmar-ok').addEventListener('click', () => {
+      resposta = true;
+      fecharModal();
+    });
+  });
+}
+
+export function baixarArquivo(nome, conteudo, tipo = 'application/json') {
+  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

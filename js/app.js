@@ -1,0 +1,172 @@
+// Ponto de entrada: rotas, eventos e registro do service worker.
+import * as store from './store.js';
+import { APP } from './marca.js';
+import { today, normalize } from './format.js';
+import { iniciarModal, fecharModal, toast } from './ui.js';
+import * as painel from './views/painel.js';
+import * as clientes from './views/clientes.js';
+import * as emprestimos from './views/emprestimos.js';
+import * as ajustes from './views/ajustes.js';
+
+const ROTAS = [
+  [/^\/(painel)?$/, painel.render],
+  [/^\/clientes$/, clientes.lista],
+  [/^\/clientes\/([^/]+)$/, clientes.detalhe, ['id']],
+  [/^\/emprestimos$/, emprestimos.lista],
+  [/^\/emprestimos\/novo$/, emprestimos.formulario],
+  [/^\/emprestimos\/([^/]+)\/editar$/, emprestimos.formulario, ['id']],
+  [/^\/emprestimos\/([^/]+)$/, emprestimos.detalhe, ['id']],
+  [/^\/ajustes$/, ajustes.render],
+];
+
+const ACOES = {
+  ...clientes.acoes,
+  ...emprestimos.acoes,
+  ...ajustes.acoes,
+  'fechar-modal': () => fecharModal(),
+};
+
+const FORMS = { ...clientes.forms, ...emprestimos.forms, ...ajustes.forms };
+
+const main = document.getElementById('view');
+let rotaAtual = null;
+let paginaEstatica = false;
+
+function lerHash() {
+  const bruto = decodeURI(location.hash.replace(/^#/, '')) || '/painel';
+  const [path, qs = ''] = bruto.split('?');
+  const query = Object.fromEntries(new URLSearchParams(qs));
+  return { path, query };
+}
+
+function ctx() {
+  return { d: store.get(), hoje: today(), ir, render };
+}
+
+function ir(hash) {
+  if (location.hash === hash) render(true);
+  else location.hash = hash;
+}
+
+// force=false vem de mudança nos dados: páginas de formulário não são redesenhadas
+// para não apagar o que a pessoa está digitando.
+function render(force = false) {
+  const { path, query } = lerHash();
+  const chave = location.hash;
+  if (!force && chave === rotaAtual && paginaEstatica) return;
+
+  let view = null;
+  let params = {};
+  for (const [re, fn, nomes = []] of ROTAS) {
+    const m = path.match(re);
+    if (m) {
+      view = fn;
+      nomes.forEach((n, i) => { params[n] = m.at(i + 1); });
+      break;
+    }
+  }
+  if (!view) {
+    location.replace('#/painel');
+    return;
+  }
+
+  const v = view({ ...ctx(), params, query });
+  const mudouRota = chave !== rotaAtual;
+  const scroll = window.scrollY;
+  main.innerHTML = v.html;
+  document.title = `${v.titulo} · ${APP.nome}`;
+
+  const secao = path.split('/')[1] || 'painel';
+  document.body.dataset.secao = secao;
+  document.body.dataset.estatico = v.estatico ? 'sim' : 'nao';
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    if (a.dataset.nav === secao) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+
+  rotaAtual = chave;
+  paginaEstatica = !!v.estatico;
+  v.montar?.(main);
+
+  if (mudouRota) {
+    window.scrollTo(0, 0);
+    main.querySelector('h1')?.focus({ preventScroll: true });
+  } else {
+    window.scrollTo(0, scroll);
+  }
+}
+
+/* ---------- Eventos (delegados) ---------- */
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-acao]');
+  if (!el || el.disabled) return;
+  const fn = ACOES[el.dataset.acao];
+  if (!fn) return;
+  e.preventDefault();
+  fn({ ...el.dataset }, el, ctx());
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('form[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  FORMS[form.dataset.form]?.(form, ctx());
+});
+
+// Busca nas listas sem redesenhar a página.
+document.addEventListener('input', (e) => {
+  const campo = e.target.closest('[data-filtro-lista]');
+  if (!campo) return;
+  const termo = normalize(campo.value.trim());
+  const linhas = main.querySelectorAll('.list > .row[data-busca]');
+  let visiveis = 0;
+  linhas.forEach((r) => {
+    const ok = !termo || r.dataset.busca.includes(termo);
+    r.hidden = !ok;
+    if (ok) visiveis++;
+  });
+  const aviso = main.querySelector('.sem-resultado');
+  if (aviso) aviso.hidden = visiveis > 0 || linhas.length === 0;
+});
+
+window.addEventListener('hashchange', () => {
+  fecharModal();
+  render(true);
+});
+
+document.addEventListener('visibilitychange', () => {
+  // ao voltar para o app num outro dia, atualiza atrasos e vencimentos
+  if (document.visibilityState === 'visible' && !paginaEstatica) render(true);
+});
+
+let pediuPersistencia = false;
+store.onChange(({ erro }) => {
+  if (erro) toast(erro, { tipo: 'erro', ms: 8000 });
+  if (!pediuPersistencia) {
+    pediuPersistencia = true;
+    store.pedirPersistencia();
+  }
+  render(false);
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  ajustes.guardarInstalacao(e);
+  if (document.body.dataset.secao === 'ajustes') render(true);
+});
+
+/* ---------- Início ---------- */
+
+document.querySelectorAll('[data-app-nome]').forEach((el) => { el.textContent = APP.nome; });
+ajustes.aplicarTema();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => ajustes.aplicarTema());
+iniciarModal();
+store.carregar();
+render(true);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* app segue funcionando sem cache offline */ });
+  });
+}

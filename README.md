@@ -1,0 +1,96 @@
+# Emprestimo9000
+
+App web para controlar empréstimos: clientes, parcelas, juros, atrasos e cobrança pelo WhatsApp.
+Funciona no celular e no computador, pode ser instalado como app (PWA) e abre sem internet.
+
+Nesta primeira versão os dados ficam **só no aparelho** (no `localStorage` do navegador). Não há servidor nem login.
+
+## O que já faz
+
+- **Clientes:** cadastro com telefone, CPF, endereço e observações, e busca.
+- **Empréstimos:**
+  - juros simples ou Tabela Price;
+  - parcelas diárias (com opção de pular domingos), semanais, quinzenais ou mensais;
+  - prévia do cálculo enquanto você preenche.
+- **Pagamentos:**
+  - registro de pagamentos parciais ou adiantados, distribuídos da parcela mais antiga para a mais nova;
+  - multa e juros de atraso calculados automaticamente.
+- **Painel:** quanto falta receber, quanto está atrasado, o que entrou no mês e a lista de quem cobrar hoje e nos próximos 7 dias.
+- **WhatsApp:** lembrete, cobrança e recibo montados a partir de modelos editáveis.
+- **Backup:** exporta e restaura um arquivo JSON, e o painel lembra de fazer backup toda semana.
+- **Tema:** claro, escuro ou automático.
+
+## Rodar no computador
+
+O app usa módulos JavaScript, então precisa ser aberto por um servidor (abrir o `index.html` direto não funciona).
+
+```bash
+python3 -m http.server 8080
+# abra http://localhost:8080
+```
+
+Para conhecer o app sem cadastrar nada, clique em **Ver com dados de exemplo** na tela inicial.
+
+## Publicar de graça no GitHub Pages
+
+1. No repositório, vá em **Settings → Pages**.
+2. Em **Source**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
+3. Em um ou dois minutos o app fica em `https://<seu-usuario>.github.io/emprestimo9000/`.
+
+Abra esse endereço no celular e use **Adicionar à tela inicial** para instalar.
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes cobrem os cálculos: juros, vencimentos, atraso, distribuição de pagamentos, painel e leitura de valores digitados. Não há dependências para instalar, só o Node 22 ou mais novo.
+
+## Estrutura
+
+```
+index.html              estrutura da página e menus
+css/app.css             estilos; cores nas variáveis --brand e --accent
+js/app.js               rotas, eventos e registro do service worker
+js/calc.js              regras de negócio (sem tela, testáveis)
+js/format.js            dinheiro, datas e textos
+js/store.js             leitura e gravação dos dados, backup
+js/mensagens.js         textos do WhatsApp
+js/ui.js                ícones, modal, avisos e campos
+js/views/*.js           telas: painel, clientes, empréstimos, ajustes
+js/exemplo.js           dados de exemplo
+js/marca.js             nome do app
+sw.js                   cache para funcionar sem internet
+manifest.webmanifest    dados do app instalável
+tests/                  testes com node --test
+```
+
+## Personalizar
+
+- **Nome:** `js/marca.js`, `index.html` (título) e `manifest.webmanifest`.
+- **Cores:** variáveis no começo de `css/app.css`, para tema claro e escuro.
+- **Ícone:** `icons/icon.svg` e os PNGs em `icons/`.
+
+Ao mudar qualquer arquivo depois de publicado, aumente `VERSAO` em `sw.js`. Assim os aparelhos baixam a versão nova.
+
+## Como os dados são guardados
+
+Tudo fica num único documento JSON com `config`, `clientes`, `emprestimos` (cada um com suas parcelas) e `pagamentos`.
+
+- Os valores são guardados em centavos.
+- As datas são guardadas no formato `AAAA-MM-DD`.
+- Cada pagamento registra em quais parcelas foi aplicado (`alocacao`).
+
+Como os dados ficam no navegador, limpar os dados do site ou trocar de aparelho apaga tudo. Faça backup com frequência.
+
+## Próximas etapas
+
+- Login e sincronização entre aparelhos (Cloudflare Workers + D1).
+- Contrato, nota promissória e recibo em PDF.
+- Exportação para Excel.
+- Relatórios por período e controle de caixa.
+
+## Aviso
+
+O app só organiza registros. No Brasil, juros em empréstimos entre particulares têm limite legal (Lei de Usura): confira com um advogado antes de definir taxas e contratos.
