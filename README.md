@@ -34,6 +34,10 @@ python3 -m http.server 8080
 
 Para conhecer o app sem cadastrar nada, clique em **Ver com dados de exemplo** na tela inicial.
 
+### Demonstração
+
+Abra o app com `?demo` no endereço (`http://localhost:8080/?demo`, ou `https://<seu-usuario>.github.io/emprestimo9000/?demo`). Ele abre já preenchido com 9 clientes e 10 empréstimos fictícios, com datas calculadas a partir de hoje. Os dados da demonstração ficam separados dos dados reais, e o botão **Recomeçar demonstração** volta tudo ao começo.
+
 ## Publicar de graça no GitHub Pages
 
 1. No repositório, vá em **Settings → Pages**.

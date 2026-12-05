@@ -2,6 +2,7 @@ import { painel, rotuloParcela } from '../calc.js';
 import { money, esc, fmtDate, relDays, monthName, diffDays, plural } from '../format.js';
 import { icon, avatar, vazio } from '../ui.js';
 import { linkCobranca } from '../mensagens.js';
+import { APP } from '../marca.js';
 
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
@@ -38,7 +39,9 @@ export function linhaParcela(d, item, hoje, { receber = true } = {}) {
 
 function avisos(d, hoje) {
   const out = [];
-  if (d.exemplo) {
+  if (d.exemplo && APP.demo) {
+    out.push(`<div class="banner banner-info">${icon('alert')}<span><strong>Demonstração</strong> com clientes e empréstimos fictícios. Teste à vontade: cadastre, receba e cobre. Nada sai deste navegador.</span><button type="button" class="btn btn-sm btn-secondary" data-acao="recomecar-demo">Recomeçar demonstração</button></div>`);
+  } else if (d.exemplo) {
     out.push(`<div class="banner banner-info">${icon('alert')}<span>Você está vendo <strong>dados de exemplo</strong>. Quando quiser começar de verdade, apague tudo.</span><button type="button" class="btn btn-sm btn-secondary" data-acao="apagar-exemplo">Apagar exemplo</button></div>`);
   } else if (d.emprestimos.length) {
     const dias = d.ultimoBackup ? diffDays(d.ultimoBackup.slice(0, 10), hoje) : null;

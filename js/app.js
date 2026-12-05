@@ -7,6 +7,7 @@ import * as painel from './views/painel.js';
 import * as clientes from './views/clientes.js';
 import * as emprestimos from './views/emprestimos.js';
 import * as ajustes from './views/ajustes.js';
+import { gerarExemplo } from './exemplo.js';
 
 const ROTAS = [
   [/^\/(painel)?$/, painel.render],
@@ -74,7 +75,7 @@ function render(force = false) {
   const mudouRota = chave !== rotaAtual;
   const scroll = window.scrollY;
   main.innerHTML = v.html;
-  document.title = `${v.titulo} · ${APP.nome}`;
+  document.title = `${v.titulo} · ${APP.nome}${APP.demo ? ' (demonstração)' : ''}`;
 
   const secao = path.split('/')[1] || 'painel';
   document.body.dataset.secao = secao;
@@ -162,7 +163,12 @@ document.querySelectorAll('[data-app-nome]').forEach((el) => { el.textContent = 
 ajustes.aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => ajustes.aplicarTema());
 iniciarModal();
-store.carregar();
+const inicial = store.carregar();
+if (APP.demo) {
+  // a demonstração sempre abre com dados de exemplo
+  if (!inicial.clientes.length && !inicial.emprestimos.length) store.substituir(gerarExemplo(today()));
+  document.querySelectorAll('.brand').forEach((el) => el.insertAdjacentHTML('beforeend', '<span class="tag-demo">Demo</span>'));
+}
 render(true);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

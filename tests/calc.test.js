@@ -217,7 +217,11 @@ test('só juros: valor para quitar depende da data', () => {
 test('painel soma só empréstimos ativos e lista quem cobrar', () => {
   const d = gerarExemplo('2026-12-03');
   const p = painel(d, '2026-12-03');
-  assert.equal(p.ativos, 5);
+  assert.equal(d.emprestimos.length, 10);
+  assert.equal(p.ativos, 8);
+  assert.ok(d.pagamentos.every((x) => x.data <= '2026-12-03'));
+  assert.ok(d.pagamentos.some((x) => x.multa > 0));
+  assert.ok(d.pagamentos.some((x) => x.amortizacao > 0));
   assert.ok(p.aReceber > 0);
   assert.ok(p.cobrar.length > 0);
   assert.ok(p.cobrar.every((i) => i.parcela.venc <= '2026-12-03'));

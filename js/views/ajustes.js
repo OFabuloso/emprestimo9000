@@ -78,7 +78,8 @@ export function render({ d }) {
       <section class="card form-card">
         <h2>Dados</h2>
         <div class="btn-row">
-          ${temDados ? '' : '<button type="button" class="btn btn-secondary" data-acao="carregar-exemplo">Carregar dados de exemplo</button>'}
+          ${APP.demo ? '<button type="button" class="btn btn-secondary" data-acao="recomecar-demo">Recomeçar demonstração</button>' : ''}
+          ${temDados || APP.demo ? '' : '<button type="button" class="btn btn-secondary" data-acao="carregar-exemplo">Carregar dados de exemplo</button>'}
           <button type="button" class="btn btn-ghost btn-danger-text" data-acao="apagar-tudo" ${temDados ? '' : 'disabled'}>${icon('trash')}<span>Apagar todos os dados</span></button>
         </div>
       </section>
@@ -148,6 +149,13 @@ export const acoes = {
     form.elements.msg_atraso.value = store.MENSAGENS_PADRAO.atraso;
     form.elements.msg_recibo.value = store.MENSAGENS_PADRAO.recibo;
     toast('Mensagens padrão de volta. Clique em Salvar ajustes para manter.');
+  },
+  async 'recomecar-demo'(dados, el, ctx) {
+    const ok = await confirmar({ titulo: 'Recomeçar demonstração', texto: 'Voltar aos dados de exemplo do começo? O que você mudou na demonstração será apagado.', ok: 'Recomeçar' });
+    if (!ok) return;
+    store.substituir(gerarExemplo(ctx.hoje));
+    toast('Demonstração recomeçada.');
+    ctx.ir('#/painel');
   },
   'carregar-exemplo'(dados, el, ctx) {
     store.substituir(gerarExemplo(ctx.hoje));
