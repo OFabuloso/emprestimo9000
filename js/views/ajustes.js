@@ -1,7 +1,8 @@
 import * as store from '../store.js';
 import { APP } from '../marca.js';
-import { esc, fmtDate, parseDecimal, decimalInput, today, plural } from '../format.js';
-import { icon, campo, lerForm, mostrarErros, toast, confirmar, baixarArquivo } from '../ui.js';
+import { esc, fmtDate, parseDecimal, parseMoney, decimalInput, moneyInput, today, plural } from '../format.js';
+import { icon, campo, segmentado, lerForm, mostrarErros, toast, confirmar, baixarArquivo } from '../ui.js';
+import { ATRASO } from '../calc.js';
 import { CAMPOS_AJUDA } from '../mensagens.js';
 import { gerarExemplo } from '../exemplo.js';
 
@@ -39,10 +40,10 @@ export function render({ d }) {
           </div>
         </section>
         <section class="card form-card">
-          <h2>Atraso (padrão para novos empréstimos)</h2>
+          <h2>Multa por dia de atraso (padrão dos novos empréstimos)</h2>
+          ${segmentado({ name: 'atrasoTipo', label: 'Como cobrar', value: d.config.atrasoTipo, opcoes: Object.entries(ATRASO).map(([k, v]) => [k, v.nome]) })}
           <div class="grid-2">
-            ${campo({ name: 'multaPct', label: 'Multa por atraso', value: decimalInput(d.config.multaPct), sufixo: '%', attrs: 'inputmode="decimal"' })}
-            ${campo({ name: 'moraDiaPct', label: 'Juros de atraso por dia', value: decimalInput(d.config.moraDiaPct), sufixo: '% ao dia', attrs: 'inputmode="decimal"' })}
+            ${campo({ name: 'atrasoValor', label: 'Multa por dia', value: d.config.atrasoTipo === 'fixo' ? moneyInput(d.config.atrasoValor) : decimalInput(d.config.atrasoValor), sufixo: d.config.atrasoTipo === 'fixo' ? 'R$ por dia' : '% ao dia', attrs: 'inputmode="decimal" autocomplete="off"' })}
           </div>
         </section>
         <section class="card form-card">
@@ -81,8 +82,13 @@ export function render({ d }) {
           <button type="button" class="btn btn-ghost btn-danger-text" data-acao="apagar-tudo" ${temDados ? '' : 'disabled'}>${icon('trash')}<span>Apagar todos os dados</span></button>
         </div>
       </section>
-      <p class="muted center small">${esc(APP.nome)} · versão 0.1</p>`,
+      <p class="muted center small">${esc(APP.nome)} · versão 0.2</p>`,
     montar(root) {
+      const form = root.querySelector('form[data-form="ajustes"]');
+      form.addEventListener('change', (ev) => {
+        if (ev.target.name !== 'atrasoTipo') return;
+        form.querySelector('[data-campo="atrasoValor"] .affix').textContent = ev.target.value === 'fixo' ? 'R$ por dia' : '% ao dia';
+      });
       root.querySelector('[data-importar]')?.addEventListener('change', async (ev) => {
         const file = ev.target.files?.[0];
         ev.target.value = '';
@@ -100,18 +106,18 @@ export function render({ d }) {
 export const forms = {
   ajustes(form) {
     const v = lerForm(form);
-    const multaPct = v.multaPct.trim() ? parseDecimal(v.multaPct) : 0;
-    const moraDiaPct = v.moraDiaPct.trim() ? parseDecimal(v.moraDiaPct) : 0;
+    const atrasoTipo = v.atrasoTipo === 'fixo' ? 'fixo' : 'pct';
+    const bruto = v.atrasoValor.trim();
+    const atrasoValor = !bruto ? 0 : atrasoTipo === 'fixo' ? parseMoney(bruto) : parseDecimal(bruto);
     const erros = {};
-    if (!Number.isFinite(multaPct) || multaPct < 0) erros.multaPct = 'Valor inválido.';
-    if (!Number.isFinite(moraDiaPct) || moraDiaPct < 0) erros.moraDiaPct = 'Valor inválido.';
+    if (!Number.isFinite(atrasoValor) || atrasoValor < 0) erros.atrasoValor = 'Valor inválido.';
     if (Object.keys(erros).length) return mostrarErros(form, erros);
     mostrarErros(form, {});
     store.salvarConfig({
       nomeNegocio: v.nomeNegocio.trim(),
       pix: v.pix.trim(),
-      multaPct,
-      moraDiaPct,
+      atrasoTipo,
+      atrasoValor,
       mensagens: { lembrete: v.msg_lembrete, atraso: v.msg_atraso, recibo: v.msg_recibo },
     });
     toast('Ajustes salvos.');

@@ -21,7 +21,7 @@ export function textoCobranca(d, cliente, emp, parcela) {
   const modelo = atrasada ? d.config.mensagens.atraso : d.config.mensagens.lembrete;
   return preencher(modelo, {
     ...base(d, cliente, emp),
-    parcela: `${parcela.n}/${emp.parcelas.length}`,
+    parcela: emp.tipo === 'sojuros' ? `de juros nº ${parcela.n}` : `${parcela.n}/${emp.parcelas.length}`,
     valor: money(parcela.devido),
     vencimento: fmtDate(parcela.venc),
     dias: parcela.encargos?.dias ?? 0,

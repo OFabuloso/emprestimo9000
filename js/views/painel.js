@@ -1,4 +1,4 @@
-import { painel } from '../calc.js';
+import { painel, rotuloParcela } from '../calc.js';
 import { money, esc, fmtDate, relDays, monthName, diffDays, plural } from '../format.js';
 import { icon, avatar, vazio } from '../ui.js';
 import { linkCobranca } from '../mensagens.js';
@@ -16,17 +16,17 @@ function kpi(rotulo, valor, sub = '', cls = '') {
 }
 
 export function linhaParcela(d, item, hoje, { receber = true } = {}) {
-  const { emprestimo: emp, cliente, parcela: p, totalParcelas } = item;
+  const { emprestimo: emp, cliente, parcela: p } = item;
   const quando = p.status === 'atrasada'
     ? `<span class="t-danger">venceu ${relDays(p.venc, hoje)}</span>`
     : p.status === 'hoje' ? '<span class="t-warn">vence hoje</span>' : `vence ${relDays(p.venc, hoje)} · ${fmtDate(p.venc)}`;
-  const extra = p.encargos.total ? `<small>+ ${money(p.encargos.total)} de atraso</small>` : '';
+  const extra = p.encargos.total ? `<small>+ ${money(p.encargos.total)} de multa</small>` : '';
   return `
     <li class="row">
       <a class="row-main" href="#/emprestimos/${esc(emp.id)}">
         ${avatar(cliente?.nome)}
         <span class="row-text"><strong>${esc(cliente?.nome || 'Cliente removido')}</strong>
-        <small>Parcela ${p.n}/${totalParcelas} · ${quando}</small></span>
+        <small>${rotuloParcela(emp, p)} · ${quando}</small></span>
       </a>
       <span class="row-amount"><strong>${money(p.devido)}</strong>${extra}</span>
       <span class="row-actions">

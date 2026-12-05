@@ -79,6 +79,13 @@ export function campo({ name, label, value = '', type = 'text', ajuda = '', attr
   return `<div class="field ${cls}" data-campo="${name}"><label for="${id}">${esc(label)}</label>${input}${ajuda ? `<small class="help">${esc(ajuda)}</small>` : ''}<small class="error" aria-live="polite"></small></div>`;
 }
 
+// Grupo de opções em botões lado a lado (radio por baixo, para teclado e leitores de tela).
+export function segmentado({ name, label, value, opcoes, attrs = '' }) {
+  return `<fieldset class="field seg-field" data-campo="${name}" ${attrs}><legend>${esc(label)}</legend>
+    <div class="seg-wrap"><div class="seg seg-${opcoes.length}">${opcoes.map(([v, t]) => `<label class="seg-opt"><input type="radio" name="${name}" value="${esc(v)}"${String(v) === String(value) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>
+    <small class="error" aria-live="polite"></small></fieldset>`;
+}
+
 export function lerForm(form) {
   const out = {};
   for (const el of form.elements) {
@@ -98,7 +105,11 @@ export function mostrarErros(form, erros = {}) {
     if (el) el.textContent = msg;
   });
   const primeiro = Object.keys(erros)[0];
-  if (primeiro) form.querySelector(`[name="${primeiro}"]`)?.focus();
+  if (primeiro) {
+    const el = form.querySelector(`[name="${primeiro}"]`);
+    el?.focus();
+    el?.closest('.field')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
 }
 
 /* ---------- Avisos rápidos ---------- */

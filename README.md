@@ -8,13 +8,16 @@ Nesta primeira versão os dados ficam **só no aparelho** (no `localStorage` do 
 ## O que já faz
 
 - **Clientes:** cadastro com telefone, CPF, endereço e observações, e busca.
-- **Empréstimos:**
-  - juros simples ou Tabela Price;
-  - parcelas diárias (com opção de pular domingos), semanais, quinzenais ou mensais;
+- **Empréstimos parcelados:**
+  - juros no total, por parcela, Tabela Price ou decrescente (amortização constante);
+  - parcelas diárias (com opção de pular domingos), semanais, quinzenais, mensais ou anuais;
+  - valor da parcela opcional, para arredondar: os juros se ajustam ao total;
+  - 1º vencimento opcional: em branco, vence um intervalo depois do empréstimo;
   - prévia do cálculo enquanto você preenche.
+- **Empréstimos só de juros:** o cliente paga os juros a cada período e devolve o valor quando quiser. O que ele paga além dos juros abate o valor emprestado, e os juros seguintes diminuem.
 - **Pagamentos:**
-  - registro de pagamentos parciais ou adiantados, distribuídos da parcela mais antiga para a mais nova;
-  - multa e juros de atraso calculados automaticamente.
+  - pagamentos parciais ou adiantados, distribuídos da parcela mais antiga para a mais nova;
+  - multa por dia de atraso em porcentagem (composta) ou em valor fixo, calculada automaticamente.
 - **Painel:** quanto falta receber, quanto está atrasado, o que entrou no mês e a lista de quem cobrar hoje e nos próximos 7 dias.
 - **WhatsApp:** lembrete, cobrança e recibo montados a partir de modelos editáveis.
 - **Backup:** exporta e restaura um arquivo JSON, e o painel lembra de fazer backup toda semana.

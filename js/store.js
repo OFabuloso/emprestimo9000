@@ -17,8 +17,9 @@ export function vazio() {
     config: {
       nomeNegocio: '',
       pix: '',
-      multaPct: 2,
-      moraDiaPct: 0,
+      // multa por dia de atraso: 'pct' (% composta ao dia) ou 'fixo' (centavos por dia)
+      atrasoTipo: 'pct',
+      atrasoValor: 0,
       mensagens: { ...MENSAGENS_PADRAO },
     },
     clientes: [],
@@ -45,8 +46,21 @@ export function normalizar(d) {
   const out = { ...base, ...d };
   out.config = { ...base.config, ...(d.config || {}) };
   out.config.mensagens = { ...MENSAGENS_PADRAO, ...(d.config?.mensagens || {}) };
+  // versão 0.1 tinha multa única + mora por dia
+  if (d.config && d.config.atrasoTipo == null && ('moraDiaPct' in d.config || 'multaPct' in d.config)) {
+    out.config.atrasoTipo = 'pct';
+    out.config.atrasoValor = Number(d.config.moraDiaPct) || 0;
+  }
+  delete out.config.multaPct;
+  delete out.config.moraDiaPct;
   out.clientes = Array.isArray(d.clientes) ? d.clientes : [];
-  out.emprestimos = Array.isArray(d.emprestimos) ? d.emprestimos : [];
+  out.emprestimos = (Array.isArray(d.emprestimos) ? d.emprestimos : []).map((e) => ({
+    tipo: 'parcelado',
+    ...e,
+    modelo: e.modelo === 'simples' ? 'parcela' : e.modelo ?? null,
+    venc1: e.venc1 || e.parcelas?.[0]?.venc || e.data,
+    parcelas: Array.isArray(e.parcelas) ? e.parcelas : [],
+  }));
   out.pagamentos = Array.isArray(d.pagamentos) ? d.pagamentos : [];
   out.v = VERSAO;
   return out;
