@@ -23,7 +23,7 @@ export function linhaParcela(d, item, hoje, { receber = true } = {}) {
     : p.status === 'hoje' ? '<span class="t-warn">vence hoje</span>' : `vence ${relDays(p.venc, hoje)} · ${fmtDate(p.venc)}`;
   const extra = p.encargos.total ? `<small>+ ${money(p.encargos.total)} de multa</small>` : '';
   return `
-    <li class="row">
+    <li class="row st-${esc(p.status)}">
       <a class="row-main" href="#/emprestimos/${esc(emp.id)}">
         ${avatar(cliente?.nome)}
         <span class="row-text"><strong>${esc(cliente?.nome || 'Cliente removido')}</strong>
@@ -32,7 +32,7 @@ export function linhaParcela(d, item, hoje, { receber = true } = {}) {
       <span class="row-amount"><strong>${money(p.devido)}</strong>${extra}</span>
       <span class="row-actions">
         <a class="btn btn-sm btn-whats" href="${esc(linkCobranca(d, cliente, emp, p))}" target="_blank" rel="noopener" aria-label="${p.status === 'atrasada' ? 'Cobrar' : 'Lembrar'} ${esc(cliente?.nome || '')} pelo WhatsApp">${icon('whatsapp')}<span>${p.status === 'atrasada' ? 'Cobrar' : 'Lembrar'}</span></a>
-        ${receber ? `<button type="button" class="btn btn-sm btn-primary" data-acao="receber" data-emp="${esc(emp.id)}" data-parcela="${p.n}">${icon('check')}<span>Receber</span></button>` : ''}
+        ${receber ? `<button type="button" class="btn btn-sm btn-tonal" data-acao="receber" data-emp="${esc(emp.id)}" data-parcela="${p.n}">${icon('check')}<span>Receber</span></button>` : ''}
       </span>
     </li>`;
 }

@@ -75,6 +75,12 @@ function render(force = false) {
   const mudouRota = chave !== rotaAtual;
   const scroll = window.scrollY;
   main.innerHTML = v.html;
+  if (mudouRota) {
+    // entrada suave da tela nova (animação .entra no CSS); recomeça a cada troca de página
+    main.classList.remove('entra');
+    void main.offsetWidth;
+    main.classList.add('entra');
+  }
   document.title = `${v.titulo} · ${APP.nome}${APP.demo ? ' (demonstração)' : ''}`;
 
   const secao = path.split('/')[1] || 'painel';
@@ -130,6 +136,16 @@ document.addEventListener('input', (e) => {
   const aviso = main.querySelector('.sem-resultado');
   if (aviso) aviso.hidden = visiveis > 0 || linhas.length === 0;
 });
+
+// Luz suave que acompanha o cursor sobre a nota do painel (só com mouse).
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const nota = e.target.closest?.('.kpi-brand');
+  if (!nota) return;
+  const r = nota.getBoundingClientRect();
+  nota.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+  nota.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+}, { passive: true });
 
 window.addEventListener('hashchange', () => {
   fecharModal();

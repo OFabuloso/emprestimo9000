@@ -58,7 +58,8 @@ Os testes cobrem os cálculos: juros, vencimentos, atraso, distribuição de pag
 
 ```
 index.html              estrutura da página e menus
-css/app.css             estilos; cores nas variáveis --brand e --accent
+css/app.css             estilos; cores nas variáveis do começo do arquivo
+fonts/                  fontes Archivo e Newsreader (licença OFL), embutidas para funcionar offline
 js/app.js               rotas, eventos e registro do service worker
 js/calc.js              regras de negócio (sem tela, testáveis)
 js/format.js            dinheiro, datas e textos
@@ -76,7 +77,8 @@ tests/                  testes com node --test
 ## Personalizar
 
 - **Nome:** `js/marca.js`, `index.html` (título) e `manifest.webmanifest`.
-- **Cores:** variáveis no começo de `css/app.css`, para tema claro e escuro.
+- **Cores:** variáveis no começo de `css/app.css`, para tema claro e escuro. A cor da marca (`--brand`) vale só para botões e navegação, o latão (`--accent`) só para fios decorativos; verde, vermelho e amarelo ficam para pago, atrasado e vence hoje.
+- **Fontes:** `fonts/newsreader.woff2` (títulos e valores, variável `--serif`) e `fonts/archivo.woff2` (o resto, `--font`).
 - **Ícone:** `icons/icon.svg` e os PNGs em `icons/`.
 
 Ao mudar qualquer arquivo depois de publicado, aumente `VERSAO` em `sw.js`. Assim os aparelhos baixam a versão nova.

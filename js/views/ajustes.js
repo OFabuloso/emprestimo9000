@@ -18,7 +18,7 @@ export function aplicarTema(tema = lerTema()) {
   if (tema === 'auto') html.removeAttribute('data-theme');
   else html.setAttribute('data-theme', tema);
   const escuro = tema === 'escuro' || (tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#0c1311' : '#0f5a4f');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#0f1218' : '#f4f5f7');
 }
 
 export function render({ d }) {

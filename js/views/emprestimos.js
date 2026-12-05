@@ -361,7 +361,7 @@ export function detalhe({ d, hoje, params }) {
       <td data-label="Pago" class="num">${p.pago ? money(p.pago) : '—'}</td>
       <td data-label="A pagar" class="num">${p.saldo ? `<strong>${money(p.devido)}</strong>${p.encargos.total ? `<small>inclui ${money(p.encargos.total)} de multa</small>` : ''}` : '—'}</td>
       <td data-label="Situação">${badge(p.status)}</td>
-      <td class="td-actions">${p.saldo ? `<a class="btn-icon btn-icon-whats" href="${esc(linkCobranca(d, cliente, emp, p))}" target="_blank" rel="noopener" title="Enviar no WhatsApp" aria-label="Enviar ${esc(rotuloParcela(emp, p))} no WhatsApp">${icon('whatsapp')}</a><button type="button" class="btn btn-sm btn-secondary" data-acao="receber" data-emp="${esc(emp.id)}" data-parcela="${p.n}">Receber</button>` : ''}</td>
+      <td class="td-actions">${p.saldo ? `<a class="btn-icon btn-icon-whats" href="${esc(linkCobranca(d, cliente, emp, p))}" target="_blank" rel="noopener" title="Enviar no WhatsApp" aria-label="Enviar ${esc(rotuloParcela(emp, p))} no WhatsApp">${icon('whatsapp')}</a><button type="button" class="btn btn-sm btn-tonal" data-acao="receber" data-emp="${esc(emp.id)}" data-parcela="${p.n}">Receber</button>` : ''}</td>
     </tr>`).join('');
 
   const linhasPags = pags.map((p) => `

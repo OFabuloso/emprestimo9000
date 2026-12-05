@@ -27,7 +27,7 @@ const PATHS = {
 };
 
 export function icon(nome, cls = '') {
-  return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[nome] || ''}</svg>`;
+  return `<svg class="ic ic-${nome} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[nome] || ''}</svg>`;
 }
 
 /* ---------- Componentes simples ---------- */
@@ -48,9 +48,16 @@ export function badge(status, texto) {
   return `<span class="badge badge-${tipo}">${esc(texto || rotulo)}</span>`;
 }
 
+// Cada cliente ganha sempre a mesma cor (uma das 6 do CSS: .av-1 a .av-6), calculada a partir do nome.
+function corAvatar(nome) {
+  let h = 0;
+  for (const ch of String(nome || '').trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return (h % 6) + 1;
+}
+
 export function avatar(nome) {
   const ini = String(nome || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
-  return `<span class="avatar" aria-hidden="true">${esc(ini)}</span>`;
+  return `<span class="avatar av-${corAvatar(nome)}" aria-hidden="true">${esc(ini)}</span>`;
 }
 
 export function progresso(feito, total) {
