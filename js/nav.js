@@ -36,12 +36,25 @@ function item({ id, nome, ic }, badge = '') {
   return `<a href="#/${id}" data-nav="${id}" title="${esc(nome)}">${icon(ic)}<span class="nav-nome">${esc(nome)}</span>${badge}</a>`;
 }
 
-function linkIndicar() {
+export function linkIndicar() {
   const texto = `Conheça o ${APP.nome}: controle de empréstimos com cobrança pelo WhatsApp. Funciona no celular e no computador. ${APP.site}`;
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
+// Com uma logo enviada em Ajustes, o menu e o topo mostram a logo e o nome do negócio.
+export function aplicarMarca(d) {
+  const logo = d.config.logo;
+  const nome = (logo && d.config.nomeNegocio) || APP.nome;
+  document.querySelectorAll('.brand img').forEach((img) => {
+    const src = logo || 'icons/icon.svg';
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.classList.toggle('logo-propria', !!logo);
+  });
+  document.querySelectorAll('[data-app-nome]').forEach((el) => { if (el.textContent !== nome) el.textContent = nome; });
+}
+
 export function renderMenu(d, hoje) {
+  aplicarMarca(d);
   const nav = document.getElementById('side-nav');
   const pe = document.getElementById('side-foot');
   if (!nav || !pe) return;

@@ -1,6 +1,16 @@
 // O que mudou em cada versão. A primeira da lista é a atual.
 export const NOVIDADES = [
   {
+    versao: '0.6', data: '2026-12-06', titulo: 'Ajustes e backup',
+    itens: [
+      'PIN para abrir o app: ninguém vê seus dados se pegar o celular.',
+      'Exportar para Excel: planilha com clientes, empréstimos, parcelas, pagamentos e caixa.',
+      'Sua logo no menu, no topo e na tela do PIN.',
+      'Termos de Uso e Política de Privacidade.',
+      'Ajustes reorganizados em lista: conta, seu negócio, app e backup.',
+    ],
+  },
+  {
     versao: '0.5', data: '2026-12-06', titulo: 'Menu completo',
     itens: [
       'Pagamentos: tudo o que você recebeu, mês a mês, com recibo pelo WhatsApp.',

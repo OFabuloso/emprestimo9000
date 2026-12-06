@@ -21,6 +21,10 @@ Nesta primeira versão os dados ficam **só no aparelho** (no `localStorage` do 
 - **Painel:** quanto falta receber, quanto está atrasado, o que entrou no mês e a lista de quem cobrar hoje e nos próximos 7 dias.
 - **WhatsApp:** lembrete, cobrança e recibo montados a partir de modelos editáveis.
 - **Backup:** exporta e restaura um arquivo JSON, e o painel lembra de fazer backup toda semana.
+- **Exportar para Excel:** planilha `.xlsx` com abas de clientes, empréstimos, parcelas, pagamentos e caixa, gerada no próprio navegador.
+- **PIN para abrir o app:** 4 a 6 números, pedido ao abrir e ao voltar depois de 1 minuto fora. Fica só no aparelho, guardado como resumo SHA-256. Cinco erros seguidos fazem esperar 30 segundos; quem esquece o PIN só volta a usar o app apagando os dados do aparelho.
+- **Sua logo:** com uma logo enviada em Ajustes, o menu, o topo e a tela do PIN mostram a logo e o nome do negócio.
+- **Termos de Uso e Política de Privacidade** (`#/termos` e `#/privacidade`): texto-base, peça para um advogado revisar.
 - **Tema:** claro, escuro ou automático.
 - **Menu completo** (barra lateral no computador, que pode ser recolhida; gaveta em "Mais" no celular):
   - **Pagamentos:** tudo o que foi recebido, mês a mês, com juros e multas do mês e recibo pelo WhatsApp;
@@ -73,6 +77,8 @@ Os testes cobrem os cálculos: juros, vencimentos, atraso, distribuição de pag
 ```
 index.html              estrutura da página e menus
 css/app.css             estilos; cores nas variáveis do começo do arquivo
+css/menu.css            menu lateral e páginas do menu
+css/ajustes.css         lista de Ajustes, tela do PIN e páginas de termos
 fonts/                  fontes Archivo e Newsreader (licença OFL), embutidas para funcionar offline
 js/app.js               rotas, eventos e registro do service worker
 js/calc.js              regras de negócio (sem tela, testáveis)
@@ -80,7 +86,10 @@ js/format.js            dinheiro, datas e textos
 js/store.js             leitura e gravação dos dados, backup
 js/mensagens.js         textos do WhatsApp
 js/ui.js                ícones, modal, avisos e campos
-js/views/*.js           telas: painel, clientes, empréstimos, ajustes
+js/nav.js               menu lateral e gaveta, com a logo do negócio
+js/pin.js               PIN e tela de bloqueio
+js/xlsx.js              planilha .xlsx sem biblioteca (zip + XML do Excel)
+js/views/*.js           telas: painel, clientes, empréstimos, ajustes, termos...
 js/exemplo.js           dados de exemplo
 js/marca.js             nome do app
 sw.js                   cache para funcionar sem internet
@@ -109,10 +118,9 @@ Como os dados ficam no navegador, limpar os dados do site ou trocar de aparelho 
 
 ## Próximas etapas
 
-- Login e sincronização entre aparelhos (Cloudflare Workers + D1).
-- Contrato, nota promissória e recibo em PDF.
-- Exportação para Excel.
-- Relatórios por período e controle de caixa.
+- Login, troca de senha e sincronização entre aparelhos (Cloudflare Workers + D1).
+- Planos (acesso vitalício, PRO) e dados do negócio nos documentos.
+- Contrato, nota promissória e recibo em PDF, com a logo.
 
 ## Aviso
 

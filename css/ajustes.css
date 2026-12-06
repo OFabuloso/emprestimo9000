@@ -1,0 +1,82 @@
+/* Ajustes e backup: lista de opções em grupos, tela do PIN, logo própria e páginas de termos. */
+
+/* ---------- Lista de opções ---------- */
+.ajustes-grupo { padding: 0; }
+.ajustes-grupo > h2 {
+  padding: 16px 20px 10px; font-size: .74rem; font-weight: 650; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ajuste {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px 14px;
+  padding: 14px 20px; border-top: 1px solid var(--line);
+}
+.ajuste-ic {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px;
+  background: var(--brand-soft); color: var(--brand);
+}
+.ajuste-ic .ic { width: 20px; height: 20px; }
+.ajuste-logo { width: 40px; height: 40px; border-radius: 11px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); }
+.ajuste-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ajuste-texto strong { font-weight: 600; overflow-wrap: anywhere; }
+.ajuste-texto small { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.ajuste-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 2; }
+.ajuste-acoes .chips { gap: 6px; }
+/* no celular os botões vão para baixo do texto: o ícone acompanha o título */
+.ajuste > .ajuste-ic, .ajuste > .ajuste-logo { align-self: start; }
+.ajuste-perigo .ajuste-ic { background: var(--danger-bg); color: var(--danger); }
+@media (min-width: 720px) {
+  .ajuste { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .ajuste > .ajuste-ic, .ajuste > .ajuste-logo { align-self: center; }
+  .ajuste-acoes { grid-column: auto; justify-content: flex-end; max-width: 360px; }
+}
+
+.selo {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 99px;
+  font-size: .78rem; font-weight: 600; white-space: nowrap;
+  background: var(--brand-soft); color: var(--brand);
+}
+.selo-ok { background: var(--ok-bg); color: var(--ok); }
+.selo-aviso { background: var(--warn-bg); color: var(--warn); }
+
+/* ---------- Logo própria no menu e no topo ---------- */
+.brand img.logo-propria { object-fit: contain; background: var(--surface); border: 1px solid var(--line); }
+.brand span[data-app-nome] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* ---------- Tela do PIN ---------- */
+body.bloqueado { overflow: hidden; }
+body.bloqueado > :not(.bloqueio):not(dialog):not(#toasts) { visibility: hidden !important; }
+.bloqueio {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px;
+  padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+  background: var(--bg-luz), var(--bg);
+}
+.bloqueio-caixa:focus { outline: none; }
+.bloqueio-caixa { display: flex; flex-direction: column; align-items: center; width: min(320px, 100%); text-align: center; }
+.bloqueio-logo { width: 56px; height: 56px; border-radius: 15px; object-fit: contain; }
+.bloqueio-nome { margin: 10px 0 0; font-family: var(--serif); font-size: 1.15rem; color: var(--text); }
+.bloqueio h2 { margin: 18px 0 16px; font-weight: 550; color: var(--muted); }
+.pin-pontos { display: flex; gap: 14px; height: 16px; }
+.pin-pontos span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); transition: background .15s, border-color .15s; }
+.pin-pontos span.cheio { background: var(--brand); border-color: var(--brand); }
+.pin-pontos.tremer { animation: pin-tremer .4s; }
+@keyframes pin-tremer { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.pin-erro { min-height: 2.6em; margin: 12px 0 6px; color: var(--danger); font-size: .86rem; }
+.pin-teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+.pin-tecla {
+  height: 62px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: 500 1.5rem/1 var(--font); cursor: pointer; display: grid; place-items: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .12s, transform .12s;
+}
+.pin-tecla:active { background: var(--brand-soft); transform: scale(.96); }
+.pin-tecla:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pin-tecla .ic { width: 24px; height: 24px; }
+.pin-texto { font-size: .86rem; font-weight: 600; color: var(--muted); border-color: transparent; background: transparent; }
+@media (prefers-reduced-motion: reduce) { .pin-pontos.tremer { animation: none; } }
+
+/* ---------- Termos e Privacidade ---------- */
+.legal section + section { margin-top: 22px; }
+.legal h2 { margin-bottom: 8px; }
+.legal p, .legal li { line-height: 1.6; }
+.legal p { margin: 0 0 10px; }
+.legal ul { margin: 0 0 10px; padding-left: 20px; }
+.legal li + li { margin-top: 4px; }

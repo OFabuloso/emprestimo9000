@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { APP } from './marca.js';
 import { today, normalize } from './format.js';
-import { iniciarModal, fecharModal, toast } from './ui.js';
+import { iniciarModal, fecharModal, toast, confirmar } from './ui.js';
 import * as painel from './views/painel.js';
 import * as clientes from './views/clientes.js';
 import * as emprestimos from './views/emprestimos.js';
@@ -13,10 +13,12 @@ import * as relatorios from './views/relatorios.js';
 import * as simulador from './views/simulador.js';
 import * as mensagensView from './views/mensagens.js';
 import * as ajuda from './views/ajuda.js';
+import * as legal from './views/legal.js';
 import { renderMenu, iniciarMenu, fecharMenu } from './nav.js';
 import { gerarExemplo } from './exemplo.js';
 import { iniciarTema } from './tema.js';
 import * as pwa from './instalar.js';
+import { iniciarPin, tirarPin, desbloquear } from './pin.js';
 
 const ROTAS = [
   [/^\/(painel)?$/, painel.render],
@@ -36,6 +38,8 @@ const ROTAS = [
   [/^\/sugestoes$/, ajuda.sugestoes],
   [/^\/suporte$/, ajuda.suporte],
   [/^\/novidades$/, ajuda.novidades],
+  [/^\/termos$/, legal.termos],
+  [/^\/privacidade$/, legal.privacidade],
 ];
 
 const ACOES = {
@@ -219,6 +223,26 @@ if (APP.demo) {
   if (!inicial.clientes.length && !inicial.emprestimos.length) store.substituir(gerarExemplo(today()));
   document.querySelectorAll('.brand').forEach((el) => el.insertAdjacentHTML('beforeend', '<span class="tag-demo">Demo</span>'));
 }
+
+// PIN: a tela de bloqueio entra antes de qualquer dado aparecer
+async function esqueciPin() {
+  const ok = await confirmar({
+    titulo: 'Esqueceu o PIN?',
+    texto: 'Sem o PIN não dá para abrir os dados. A saída é apagar tudo deste aparelho e tirar o PIN. Se você tiver um arquivo de backup, depois é só restaurar em Ajustes. Apagar e continuar?',
+    ok: 'Apagar tudo',
+    perigo: true,
+  });
+  if (!ok) return;
+  store.apagarTudo();
+  tirarPin();
+  desbloquear();
+  toast('Dados apagados e PIN removido.');
+  ir('#/painel');
+}
+iniciarPin(() => {
+  const { config } = store.get();
+  return { logo: config.logo || 'icons/icon.svg', nome: (config.logo && config.nomeNegocio) || APP.nome, aoEsquecer: esqueciPin };
+});
 render(true);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

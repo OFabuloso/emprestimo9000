@@ -10,6 +10,8 @@ export const MENSAGENS_PADRAO = {
   recibo: 'Olá, {nome}! Confirmo o recebimento de {valor} em {data}, referente ao empréstimo #{emprestimo}. Saldo restante: {saldo}. Obrigado!',
 };
 
+const LOGO_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
 export function vazio() {
   return {
     v: VERSAO,
@@ -21,6 +23,7 @@ export function vazio() {
       atrasoTipo: 'pct',
       atrasoValor: 0,
       saldoInicial: 0, // centavos: dinheiro em caixa antes do primeiro lançamento
+      logo: '', // imagem pequena (data URL) que aparece no menu, no topo e na tela do PIN
       mensagens: { ...MENSAGENS_PADRAO },
     },
     clientes: [],
@@ -55,6 +58,8 @@ export function normalizar(d) {
   }
   delete out.config.multaPct;
   delete out.config.moraDiaPct;
+  // a logo só pode ser uma imagem comum embutida (vem também de backups importados)
+  if (typeof out.config.logo !== 'string' || !LOGO_OK.test(out.config.logo) || out.config.logo.length > 400000) out.config.logo = '';
   out.clientes = Array.isArray(d.clientes) ? d.clientes : [];
   out.emprestimos = (Array.isArray(d.emprestimos) ? d.emprestimos : []).map((e) => ({
     tipo: 'parcelado',
