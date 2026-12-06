@@ -3,11 +3,10 @@ import { APP } from '../marca.js';
 import { esc, fmtDate, parseDecimal, parseMoney, decimalInput, moneyInput, today, plural } from '../format.js';
 import { icon, campo, segmentado, lerForm, mostrarErros, toast, confirmar, baixarArquivo } from '../ui.js';
 import { ATRASO } from '../calc.js';
+import * as pwa from '../instalar.js';
 import { CAMPOS_AJUDA } from '../mensagens.js';
 import { gerarExemplo } from '../exemplo.js';
 
-let instalar = null; // evento beforeinstallprompt guardado pelo app.js
-export function guardarInstalacao(ev) { instalar = ev; }
 
 export function lerTema() {
   try { return localStorage.getItem(APP.temaKey) || 'auto'; } catch { return 'auto'; }
@@ -62,7 +61,11 @@ export function render({ d }) {
         <div class="chips" role="radiogroup" aria-label="Tema">
           ${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${tema === k}" class="chip${tema === k ? ' active' : ''}" data-acao="tema" data-tema="${k}">${t}</button>`).join('')}
         </div>
-        ${instalar ? `<button type="button" class="btn btn-secondary" data-acao="instalar">${icon('download')}<span>Instalar o app neste aparelho</span></button>` : ''}
+      </section>
+
+      <section class="card form-card">
+        <h2>Usar como app no celular</h2>
+        ${pwa.secaoInstalar()}
       </section>
 
       <section class="card form-card">
@@ -126,9 +129,22 @@ export const forms = {
 };
 
 export const acoes = {
-  exportar() {
+  async exportar() {
     const json = store.exportarJSON();
-    baixarArquivo(`${APP.nome.toLowerCase()}-backup-${today()}.json`, json);
+    const nome = `${APP.nome.toLowerCase()}-backup-${today()}.json`;
+    // no celular, o compartilhar manda direto para Drive, WhatsApp, e-mail ou Arquivos
+    const arquivo = typeof File === 'function' ? new File([json], nome, { type: 'application/json' }) : null;
+    if (pwa.ehCelular() && arquivo && navigator.canShare?.({ files: [arquivo] })) {
+      try {
+        await navigator.share({ files: [arquivo], title: `Backup ${APP.nome}` });
+        toast('Backup enviado. Guarde o arquivo em um lugar seguro.');
+        return;
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+        /* sem compartilhar: baixa o arquivo */
+      }
+    }
+    baixarArquivo(nome, json);
     toast('Backup baixado. Guarde o arquivo em um lugar seguro.');
   },
   tema({ tema }, el, ctx) {
@@ -137,10 +153,11 @@ export const acoes = {
     ctx.render(true);
   },
   async instalar(dados, el, ctx) {
-    if (!instalar) return;
-    instalar.prompt();
-    await instalar.userChoice.catch(() => null);
-    instalar = null;
+    await pwa.instalar();
+    ctx.render(true);
+  },
+  'dispensar-instalacao'(dados, el, ctx) {
+    pwa.dispensar();
     ctx.render(true);
   },
   'restaurar-mensagens'() {

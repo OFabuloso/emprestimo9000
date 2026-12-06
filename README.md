@@ -44,7 +44,14 @@ Abra o app com `?demo` no endereço (`http://localhost:8080/?demo`, ou `https://
 2. Em **Source**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
 3. Em um ou dois minutos o app fica em `https://<seu-usuario>.github.io/emprestimo9000/`.
 
-Abra esse endereço no celular e use **Adicionar à tela inicial** para instalar.
+## Usar como app no celular
+
+Com o site publicado, ele vira um app no celular direto pelo navegador, sem loja de aplicativos:
+
+- **Android (Chrome):** o próprio app mostra um aviso **Instalar**. Se não aparecer, use o menu ⋮ → **Instalar app**.
+- **iPhone (Safari):** toque em **Compartilhar** → **Adicionar à Tela de Início**. O app mostra essas instruções no painel.
+
+Instalado, ele abre pelo ícone, em tela cheia, funciona sem internet e avisa quando há uma versão nova. O gesto de voltar fecha a janela aberta, e o backup no celular sai pelo **Compartilhar** (Drive, WhatsApp, e-mail ou Arquivos).
 
 ## Testes
 

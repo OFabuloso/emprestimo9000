@@ -8,6 +8,7 @@ import * as clientes from './views/clientes.js';
 import * as emprestimos from './views/emprestimos.js';
 import * as ajustes from './views/ajustes.js';
 import { gerarExemplo } from './exemplo.js';
+import * as pwa from './instalar.js';
 
 const ROTAS = [
   [/^\/(painel)?$/, painel.render],
@@ -25,6 +26,7 @@ const ACOES = {
   ...emprestimos.acoes,
   ...ajustes.acoes,
   'fechar-modal': () => fecharModal(),
+  recarregar: () => location.reload(),
 };
 
 const FORMS = { ...clientes.forms, ...emprestimos.forms, ...ajustes.forms };
@@ -169,8 +171,13 @@ store.onChange(({ erro }) => {
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  ajustes.guardarInstalacao(e);
-  if (document.body.dataset.secao === 'ajustes') render(true);
+  pwa.guardarPedido(e);
+  if (!paginaEstatica || document.body.dataset.secao === 'ajustes') render(true);
+});
+
+window.addEventListener('appinstalled', () => {
+  toast(`${APP.nome} instalado. Abra pelo ícone na tela inicial.`, { ms: 8000 });
+  if (!paginaEstatica) render(true);
 });
 
 /* ---------- Início ---------- */
@@ -188,6 +195,11 @@ if (APP.demo) {
 render(true);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // havia versão antiga controlando a página: avisa que a nova chegou
+  const tinhaVersao = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (tinhaVersao) toast('Nova versão do app pronta.', { acao: { texto: 'Atualizar', nome: 'recarregar' }, ms: 15000 });
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => { /* app segue funcionando sem cache offline */ });
   });

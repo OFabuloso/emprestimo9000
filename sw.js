@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do app para abrir sem internet.
 // Ao mudar qualquer arquivo do app, aumente VERSAO para os aparelhos baixarem a nova versão.
-const VERSAO = 'v4';
+const VERSAO = 'v5';
 const CACHE = `emprestimo9000-${VERSAO}`;
 const ARQUIVOS = [
   './',
@@ -13,6 +13,7 @@ const ARQUIVOS = [
   'js/calc.js',
   'js/exemplo.js',
   'js/format.js',
+  'js/instalar.js',
   'js/marca.js',
   'js/mensagens.js',
   'js/store.js',
@@ -22,6 +23,7 @@ const ARQUIVOS = [
   'js/views/emprestimos.js',
   'js/views/painel.js',
   'icons/icon.svg',
+  'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',

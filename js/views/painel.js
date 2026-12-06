@@ -3,6 +3,7 @@ import { money, esc, fmtDate, relDays, monthName, diffDays, plural } from '../fo
 import { icon, avatar, vazio } from '../ui.js';
 import { linkCobranca } from '../mensagens.js';
 import { APP } from '../marca.js';
+import { avisoInstalar } from '../instalar.js';
 
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
@@ -38,7 +39,7 @@ export function linhaParcela(d, item, hoje, { receber = true } = {}) {
 }
 
 function avisos(d, hoje) {
-  const out = [];
+  const out = [avisoInstalar()];
   if (d.exemplo && APP.demo) {
     out.push(`<div class="banner banner-info">${icon('alert')}<span><strong>Demonstração</strong> com clientes e empréstimos fictícios. Teste à vontade: cadastre, receba e cobre. Nada sai deste navegador.</span><button type="button" class="btn btn-sm btn-secondary" data-acao="recomecar-demo">Recomeçar demonstração</button></div>`);
   } else if (d.exemplo) {
@@ -59,6 +60,7 @@ export function render({ d, hoje }) {
       titulo: 'Painel',
       html: `
         <header class="page-head"><div><h1>Bem-vindo</h1><p class="muted">${dataExtenso(hoje)}</p></div></header>
+        ${avisoInstalar()}
         ${vazio({
           ic: 'coin',
           titulo: 'Comece cadastrando um cliente',

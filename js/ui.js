@@ -121,13 +121,13 @@ export function mostrarErros(form, erros = {}) {
 
 /* ---------- Avisos rápidos ---------- */
 
-export function toast(msg, { tipo = 'ok', link = null, ms = 5000 } = {}) {
+export function toast(msg, { tipo = 'ok', link = null, acao = null, ms = 5000 } = {}) {
   const box = document.getElementById('toasts');
   if (!box) return;
   const el = document.createElement('div');
   el.className = `toast toast-${tipo}`;
   el.setAttribute('role', 'status');
-  el.innerHTML = `<span>${esc(msg)}</span>${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.texto)}</a>` : ''}`;
+  el.innerHTML = `<span>${esc(msg)}</span>${link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.texto)}</a>` : ''}${acao ? `<button type="button" data-acao="${esc(acao.nome)}">${esc(acao.texto)}</button>` : ''}`;
   box.appendChild(el);
   // no máximo dois avisos na tela
   while (box.children.length > 2) box.firstElementChild.remove();
@@ -147,7 +147,11 @@ export function abrirModal({ titulo, corpo, rodape = '', largo = false, onClose 
     <div class="modal-body">${corpo}</div>
     ${rodape ? `<div class="modal-foot">${rodape}</div>` : ''}`;
   aoFechar = onClose;
-  if (!dlg.open) dlg.showModal();
+  if (!dlg.open) {
+    dlg.showModal();
+    // uma entrada no histórico: o botão/gesto de voltar fecha a janela
+    if (!history.state?.modal) history.pushState({ modal: true }, '');
+  }
   const foco = dlg.querySelector('[autofocus], input:not([type=hidden]), select, textarea, button.btn-primary');
   foco?.focus();
   return dlg;
@@ -158,9 +162,19 @@ export function fecharModal() {
   if (dlg?.open) dlg.close();
 }
 
+let fechandoPorVoltar = false;
+
 export function iniciarModal() {
   const dlg = document.getElementById('modal');
+  window.addEventListener('popstate', () => {
+    if (!dlg.open) return;
+    fechandoPorVoltar = true;
+    dlg.close();
+  });
   dlg.addEventListener('close', () => {
+    // fechou pelo X, Esc ou salvando: tira a marca da entrada extra do histórico
+    if (!fechandoPorVoltar && history.state?.modal) history.replaceState(null, '');
+    fechandoPorVoltar = false;
     const fn = aoFechar;
     aoFechar = null;
     dlg.innerHTML = '';

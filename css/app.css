@@ -100,7 +100,7 @@
 /* ---------- Base ---------- */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.55;
   color: var(--text); background: var(--bg);
@@ -119,6 +119,9 @@ h1 a:hover { text-decoration-color: var(--accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; border-radius: 6px; }
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+a, button, label, select, summary, [data-acao] { touch-action: manipulation; }
+body { overflow-x: clip; }
+.tabbar, .side-nav, .btn, .chip, .seg-opt { -webkit-user-select: none; user-select: none; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 100; }
@@ -450,6 +453,12 @@ label.btn input[type=file] { display: none; }
 .banner-warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn-line) 35%, transparent); }
 .banner-warn > .ic { color: var(--warn); }
 .banner .ic { stroke-width: 1.8; }
+.banner-brand { background: var(--surface); border-color: var(--line); box-shadow: inset 2px 0 0 var(--accent); }
+.banner-brand > .ic { color: var(--accent-texto); }
+.banner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ic-inline { width: 16px; height: 16px; vertical-align: -3px; }
+.passos { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.passos li { line-height: 1.5; }
 
 .empty { text-align: center; padding: 56px 20px; max-width: 460px; margin: 0 auto; }
 .empty-ic { width: 52px; height: 52px; color: var(--accent-texto); border-radius: 50%; padding: 13px; margin-bottom: 16px; stroke-width: 1.6; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -675,7 +684,7 @@ details.mais summary { cursor: pointer; font-weight: 600; color: var(--brand); m
   box-shadow: 0 16px 36px -12px rgba(10, 12, 22, .5); pointer-events: auto; animation: subir .35s var(--suave);
   transition: opacity .35s, transform .35s var(--suave);
 }
-.toast a { color: #d6b984; font-weight: 600; white-space: nowrap; }
+.toast a, .toast button { color: #d6b984; font-weight: 600; white-space: nowrap; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 .toast-erro { background: #7c261c; }
 .toast.saindo { opacity: 0; transform: translateY(8px); }
 
@@ -729,6 +738,19 @@ details.mais summary { cursor: pointer; font-weight: 600; color: var(--brand); m
   /* ao pressionar, o botão afunda de leve (vence o "sobe" do hover) */
   .btn:not([disabled]):hover:active { transform: scale(.985); }
   .fab:hover:active { transform: scale(.95); }
+}
+
+/* Celular e app instalado */
+@media (max-width: 959px), (pointer: coarse) {
+  /* 16px evita que o iPhone dê zoom ao tocar num campo */
+  .field input, .field select, .field textarea, .search input { font-size: 16px; }
+}
+@media (max-width: 559px) {
+  .banner { font-size: .86rem; padding: 10px 12px; gap: 8px 10px; margin-bottom: 12px; }
+  .banner > .ic { display: none; }
+}
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
