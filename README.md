@@ -22,6 +22,13 @@ Nesta primeira versão os dados ficam **só no aparelho** (no `localStorage` do 
 - **WhatsApp:** lembrete, cobrança e recibo montados a partir de modelos editáveis.
 - **Backup:** exporta e restaura um arquivo JSON, e o painel lembra de fazer backup toda semana.
 - **Tema:** claro, escuro ou automático.
+- **Menu completo** (barra lateral no computador, que pode ser recolhida; gaveta em "Mais" no celular):
+  - **Pagamentos:** tudo o que foi recebido, mês a mês, com juros e multas do mês e recibo pelo WhatsApp;
+  - **Entradas e saídas:** o caixa, com empréstimos, recebimentos, lançamentos avulsos, saldo inicial e saldo de cada mês;
+  - **Relatórios:** emprestado, recebido, juros e multas por mês, situação por cliente e exportação para planilha (CSV);
+  - **Simulador:** calcula sem cliente, compara os quatro jeitos de cobrar juros, copia ou manda pelo WhatsApp e vira empréstimo com um toque;
+  - **Mensagens:** as cobranças de atrasados, de hoje e dos próximos 3 dias num lugar só, marcando o que já foi enviado, e os modelos das mensagens;
+  - **Dúvidas, Sugestões, Suporte e Novidades.** O contato de suporte se configura em `js/marca.js`.
 
 ## Rodar no computador
 

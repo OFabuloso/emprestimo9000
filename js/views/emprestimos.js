@@ -136,16 +136,17 @@ export function formulario({ d, hoje, params, query }) {
       atraso: editando.atraso || { tipo: 'pct', valor: editando.moraDiaPct || 0 },
     }
     : {
+      // o Simulador manda os valores pelo endereço (#/emprestimos/novo?valor=...)
       clienteId: query.cliente || '',
-      tipo: 'parcelado',
-      valor: NaN,
-      taxa: NaN,
-      modelo: 'total',
-      periodo: 'mensal',
-      n: 1,
-      valorParcela: null,
+      tipo: TIPOS[query.tipo] ? query.tipo : 'parcelado',
+      valor: query.valor ? Number(query.valor) : NaN,
+      taxa: query.taxa ? Number(query.taxa) : NaN,
+      modelo: MODELOS[query.modelo] ? query.modelo : 'total',
+      periodo: PERIODOS[query.periodo] ? query.periodo : 'mensal',
+      n: Number(query.n) || 1,
+      valorParcela: query.valorParcela ? Number(query.valorParcela) : null,
       data: hoje,
-      venc1: '',
+      venc1: isISODate(query.venc1) ? query.venc1 : '',
       pularDomingo: true,
       atraso: { tipo: d.config.atrasoTipo || 'pct', valor: d.config.atrasoValor || 0 },
       obs: '',
@@ -266,7 +267,7 @@ function lerDoForm(form) {
   };
 }
 
-function previa(v) {
+export function previa(v) {
   const sojuros = v.tipo === 'sojuros';
   const { emprestimo: e, erros } = montarEmprestimo({ ...v, clienteId: v.clienteId || 'x' });
   if (erros) {
@@ -326,7 +327,7 @@ function naoEncontrado() {
   return { titulo: 'Empréstimo', html: vazio({ ic: 'money', titulo: 'Empréstimo não encontrado', acoes: '<a class="btn btn-secondary" href="#/emprestimos">Ver empréstimos</a>' }) };
 }
 
-function descreverPagamento(emp, p) {
+export function descreverPagamento(emp, p) {
   const partes = [];
   if (p.alocacao?.length) {
     const nums = p.alocacao.map((a) => a.n).join(', ');

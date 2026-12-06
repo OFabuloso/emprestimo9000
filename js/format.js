@@ -176,3 +176,17 @@ export function uid() {
 export function plural(n, um, varios) {
   return `${n} ${n === 1 ? um : varios}`;
 }
+
+/* ---------- Meses ('AAAA-MM') ---------- */
+
+export function mesExtenso(mes) {
+  return `${MESES.at(Number(String(mes).slice(5, 7)) - 1)} de ${String(mes).slice(0, 4)}`;
+}
+
+export function somarMes(mes, delta) {
+  const [y, m] = String(mes).split('-').map(Number);
+  const t = y * 12 + (m - 1) + delta;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+}
+
+export const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

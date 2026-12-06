@@ -394,3 +394,110 @@ export function linkWhatsApp(telefone, texto) {
   const q = 'text=' + encodeURIComponent(texto);
   return d ? `https://wa.me/${d}?${q}` : `https://wa.me/?${q}`;
 }
+
+/* ---------- Caixa: entradas e saídas ---------- */
+
+// Todo dinheiro que entrou ou saiu: empréstimos dados (saída), pagamentos recebidos (entrada)
+// e lançamentos avulsos. Do mais novo para o mais antigo.
+export function movimentosCaixa(d) {
+  const clientes = new Map(d.clientes.map((c) => [c.id, c]));
+  const emps = new Map(d.emprestimos.map((e) => [e.id, e]));
+  const nome = (e) => clientes.get(e?.clienteId)?.nome || 'Cliente removido';
+  const out = [];
+  for (const e of d.emprestimos) {
+    out.push({ id: `e:${e.id}`, origem: 'emprestimo', ref: e.id, data: e.data, tipo: 'saida', valor: e.valor, descricao: `Empréstimo #${e.n} · ${nome(e)}` });
+  }
+  for (const p of d.pagamentos) {
+    const e = emps.get(p.emprestimoId);
+    out.push({ id: `p:${p.id}`, origem: 'pagamento', ref: p.emprestimoId, data: p.data, tipo: 'entrada', valor: p.valor + (p.multa || 0), descricao: `Recebido · ${nome(e)} · #${e?.n ?? '?'}` });
+  }
+  for (const l of d.lancamentos || []) {
+    out.push({ id: `l:${l.id}`, origem: 'lancamento', ref: l.id, data: l.data, tipo: l.tipo, valor: l.valor, descricao: l.descricao || (l.tipo === 'entrada' ? 'Entrada' : 'Saída') });
+  }
+  return out.sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
+}
+
+// Resumo de um mês ('AAAA-MM'): o que entrou, o que saiu e o saldo do caixa antes e depois.
+export function resumoCaixa(d, mes) {
+  const todos = movimentosCaixa(d);
+  const sinal = (m) => (m.tipo === 'entrada' ? m.valor : -m.valor);
+  const inicial = d.config.saldoInicial || 0;
+  const doMes = todos.filter((m) => monthKey(m.data) === mes);
+  const entradas = soma(doMes.filter((m) => m.tipo === 'entrada'), (m) => m.valor);
+  const saidas = soma(doMes.filter((m) => m.tipo === 'saida'), (m) => m.valor);
+  const antes = inicial + soma(todos.filter((m) => monthKey(m.data) < mes), sinal);
+  return {
+    movimentos: doMes,
+    entradas,
+    saidas,
+    resultado: entradas - saidas,
+    saldoAntes: antes,
+    saldoDepois: antes + entradas - saidas,
+    saldoAtual: inicial + soma(todos, sinal),
+  };
+}
+
+/* ---------- Relatórios ---------- */
+
+// Parte de um pagamento que foi juros: no só juros, tudo o que foi para os períodos;
+// no parcelado, a mesma proporção de juros que o empréstimo tem no total.
+export function jurosDoPagamento(emp, p) {
+  const aplicado = soma(p.alocacao || [], (a) => a.valor);
+  if (!emp) return 0;
+  if (ehSoJuros(emp)) return aplicado;
+  const total = soma(emp.parcelas, (x) => x.valor);
+  return total ? Math.round((aplicado * (total - emp.valor)) / total) : 0;
+}
+
+export function anosComDados(d, hoje) {
+  const anos = new Set([Number(String(hoje).slice(0, 4))]);
+  for (const e of d.emprestimos) anos.add(Number(e.data.slice(0, 4)));
+  for (const p of d.pagamentos) anos.add(Number(p.data.slice(0, 4)));
+  return [...anos].sort((a, b) => b - a);
+}
+
+// Mês a mês de um ano: quanto foi emprestado, recebido, quanto disso foi juros e multa.
+export function relatorioAno(d, ano) {
+  const emps = new Map(d.emprestimos.map((e) => [e.id, e]));
+  const meses = Array.from({ length: 12 }, (_, i) => ({
+    mes: `${ano}-${String(i + 1).padStart(2, '0')}`, emprestado: 0, recebido: 0, juros: 0, multas: 0, novos: 0,
+  }));
+  const doAno = (data) => Number(data.slice(0, 4)) === Number(ano);
+  const idx = (data) => Number(data.slice(5, 7)) - 1;
+  for (const e of d.emprestimos) {
+    if (!doAno(e.data)) continue;
+    meses[idx(e.data)].emprestado += e.valor;
+    meses[idx(e.data)].novos += 1;
+  }
+  for (const p of d.pagamentos) {
+    if (!doAno(p.data)) continue;
+    const m = meses[idx(p.data)];
+    m.recebido += p.valor + (p.multa || 0);
+    m.juros += jurosDoPagamento(emps.get(p.emprestimoId), p);
+    m.multas += p.multa || 0;
+  }
+  const total = meses.reduce((t, m) => ({
+    emprestado: t.emprestado + m.emprestado, recebido: t.recebido + m.recebido,
+    juros: t.juros + m.juros, multas: t.multas + m.multas, novos: t.novos + m.novos,
+  }), { emprestado: 0, recebido: 0, juros: 0, multas: 0, novos: 0 });
+  return { meses, total };
+}
+
+// Situação de cada cliente, de quem deve mais para quem deve menos.
+export function relatorioClientes(d, hoje) {
+  return d.clientes.map((c) => {
+    let emprestado = 0, recebido = 0, aberto = 0, atraso = 0, ativos = 0;
+    for (const e of d.emprestimos) {
+      if (e.clienteId !== c.id) continue;
+      const r = resumoEmprestimo(e, d.pagamentos, hoje);
+      emprestado += e.valor;
+      if (r.status !== 'quitado') { ativos++; aberto += r.saldo; }
+      atraso += soma(r.atrasadas, (p) => p.devido);
+    }
+    for (const p of d.pagamentos) {
+      const e = d.emprestimos.find((x) => x.id === p.emprestimoId);
+      if (e?.clienteId === c.id) recebido += p.valor + (p.multa || 0);
+    }
+    return { cliente: c, emprestado, recebido, aberto, atraso, ativos };
+  }).filter((x) => x.emprestado > 0).sort((a, b) => b.aberto - a.aberto || a.cliente.nome.localeCompare(b.cliente.nome, 'pt-BR'));
+}

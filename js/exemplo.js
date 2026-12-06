@@ -40,7 +40,13 @@ export function gerarExemplo(hoje) {
   d.config.pix = '00.000.000/0001-00';
   d.config.atrasoTipo = 'pct';
   d.config.atrasoValor = 0.1;
+  d.config.saldoInicial = 1500000;
   d.exemplo = true;
+  d.lancamentos = [
+    { id: uid(), data: addDays(hoje, -45), tipo: 'entrada', valor: 300000, descricao: 'Aporte de capital' },
+    { id: uid(), data: addDays(hoje, -9), tipo: 'saida', valor: 12000, descricao: 'Combustível das cobranças' },
+    { id: uid(), data: addDays(hoje, -2), tipo: 'saida', valor: 4500, descricao: 'Recarga do celular' },
+  ];
 
   d.clientes = CLIENTES.map((c) => ({ id: uid(), criadoEm: addMonths(hoje, -5), cpf: '', end: '', obs: '', ...c }));
 

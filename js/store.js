@@ -20,11 +20,13 @@ export function vazio() {
       // multa por dia de atraso: 'pct' (% composta ao dia) ou 'fixo' (centavos por dia)
       atrasoTipo: 'pct',
       atrasoValor: 0,
+      saldoInicial: 0, // centavos: dinheiro em caixa antes do primeiro lançamento
       mensagens: { ...MENSAGENS_PADRAO },
     },
     clientes: [],
     emprestimos: [],
     pagamentos: [],
+    lancamentos: [], // entradas e saídas avulsas do caixa: { id, data, tipo: 'entrada'|'saida', valor, descricao }
     ultimoBackup: null,
   };
 }
@@ -62,6 +64,7 @@ export function normalizar(d) {
     parcelas: Array.isArray(e.parcelas) ? e.parcelas : [],
   }));
   out.pagamentos = Array.isArray(d.pagamentos) ? d.pagamentos : [];
+  out.lancamentos = Array.isArray(d.lancamentos) ? d.lancamentos : [];
   out.v = VERSAO;
   return out;
 }
@@ -190,6 +193,26 @@ export function registrarPagamento(p) {
 export function excluirPagamento(id) {
   return update((d) => {
     d.pagamentos = d.pagamentos.filter((p) => p.id !== id);
+  });
+}
+
+export function salvarLancamento(l) {
+  return update((d) => {
+    const limpo = { data: l.data, tipo: l.tipo === 'entrada' ? 'entrada' : 'saida', valor: l.valor, descricao: String(l.descricao || '').trim() };
+    if (l.id) {
+      const i = d.lancamentos.findIndex((x) => x.id === l.id);
+      if (i > -1) d.lancamentos[i] = { ...d.lancamentos[i], ...limpo };
+      return l.id;
+    }
+    const novo = { id: uid(), ...limpo };
+    d.lancamentos.push(novo);
+    return novo.id;
+  });
+}
+
+export function excluirLancamento(id) {
+  return update((d) => {
+    d.lancamentos = d.lancamentos.filter((l) => l.id !== id);
   });
 }
 

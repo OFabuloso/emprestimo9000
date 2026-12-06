@@ -10,4 +10,12 @@ export const APP = {
   demo,
   storageKey: demo ? 'emprestimo9000:demo:v1' : 'emprestimo9000:dados:v1',
   temaKey: 'emprestimo9000:tema', // o index.html repete esta chave no script que aplica o tema antes de carregar
+  // endereço público do app, usado em "Indicar para um amigo"
+  site: 'https://ofabuloso.github.io/emprestimo9000/',
+  // contato de quem vende/mantém o app: aparece em Suporte e recebe as Sugestões
+  suporte: {
+    whatsapp: '', // só números, com DDD. Ex.: '11987654321'
+    email: '',
+    horario: 'Segunda a sexta, das 9h às 18h',
+  },
 };

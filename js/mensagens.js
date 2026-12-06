@@ -45,3 +45,24 @@ export function linkRecibo(d, cliente, emp, pagamento, saldo) {
 export function linkContato(cliente) {
   return linkWhatsApp(cliente?.tel, `Olá, ${primeiroNome(cliente?.nome)}!`);
 }
+
+/* ---------- Cobranças enviadas hoje ---------- */
+// Guarda no aparelho quais cobranças já foram abertas no WhatsApp hoje, para a lista de Mensagens.
+
+const chaveEnviados = (hoje) => `emprestimo9000:enviados:${hoje}`;
+
+export function enviadosHoje(hoje) {
+  try { return new Set(JSON.parse(localStorage.getItem(chaveEnviados(hoje)) || '[]')); } catch { return new Set(); }
+}
+
+export function marcarEnviado(hoje, chave) {
+  try {
+    const s = enviadosHoje(hoje);
+    s.add(chave);
+    localStorage.setItem(chaveEnviados(hoje), JSON.stringify([...s]));
+    // limpa dias anteriores
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('emprestimo9000:enviados:') && k !== chaveEnviados(hoje)) localStorage.removeItem(k);
+    }
+  } catch { /* sem armazenamento */ }
+}

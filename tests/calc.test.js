@@ -247,3 +247,56 @@ test('mensagens e link do WhatsApp', () => {
   assert.equal(linkWhatsApp('(11) 98765-4321', 'oi tudo bem?'), 'https://wa.me/5511987654321?text=oi%20tudo%20bem%3F');
   assert.equal(linkWhatsApp('', 'oi'), 'https://wa.me/?text=oi');
 });
+
+/* ---------- Caixa e relatórios ---------- */
+
+import { movimentosCaixa, resumoCaixa, jurosDoPagamento, relatorioAno, relatorioClientes, anosComDados } from '../js/calc.js';
+
+const dadosCaixa = () => {
+  const emp = { id: 'e1', n: 1, clienteId: 'c1', ...base() }; // R$ 1.000 em 01/09, 4x R$ 350
+  return {
+    config: { saldoInicial: 500000 },
+    clientes: [{ id: 'c1', nome: 'Ana' }],
+    emprestimos: [emp],
+    pagamentos: [
+      { id: 'p1', emprestimoId: 'e1', data: '2026-10-01', valor: 35000, multa: 0, alocacao: [{ n: 1, valor: 35000 }] },
+      { id: 'p2', emprestimoId: 'e1', data: '2026-11-05', valor: 35000, multa: 400, alocacao: [{ n: 2, valor: 35000 }] },
+    ],
+    lancamentos: [{ id: 'l1', data: '2026-11-10', tipo: 'saida', valor: 2000, descricao: 'Gasolina' }],
+  };
+};
+
+test('caixa: empréstimo sai, pagamento entra, lançamento avulso conta', () => {
+  const d = dadosCaixa();
+  const m = movimentosCaixa(d);
+  assert.equal(m.length, 4);
+  assert.equal(m[0].descricao, 'Gasolina');
+  const nov = resumoCaixa(d, '2026-11');
+  assert.equal(nov.entradas, 35400);
+  assert.equal(nov.saidas, 2000);
+  assert.equal(nov.saldoAntes, 500000 - 100000 + 35000);
+  assert.equal(nov.saldoDepois, 500000 - 100000 + 35000 + 35400 - 2000);
+  assert.equal(nov.saldoAtual, nov.saldoDepois);
+});
+
+test('juros dentro de um pagamento', () => {
+  const d = dadosCaixa();
+  // 400 de juros em 1.400: cada parcela de 350 tem 100 de juros
+  assert.equal(jurosDoPagamento(d.emprestimos[0], d.pagamentos[0]), 10000);
+  const sj = soJuros();
+  assert.equal(jurosDoPagamento(sj, { alocacao: [{ n: 1, valor: 20000 }], amortizacao: 50000 }), 20000);
+});
+
+test('relatório do ano e por cliente', () => {
+  const d = dadosCaixa();
+  const r = relatorioAno(d, 2026);
+  assert.equal(r.meses[8].emprestado, 100000);
+  assert.equal(r.meses[10].recebido, 35400);
+  assert.equal(r.meses[10].multas, 400);
+  assert.equal(r.total.juros, 20000);
+  assert.equal(r.total.novos, 1);
+  const c = relatorioClientes(d, '2026-11-20');
+  assert.equal(c[0].recebido, 70400);
+  assert.equal(c[0].aberto, 70000);
+  assert.deepEqual(anosComDados(d, '2027-01-02'), [2027, 2026]);
+});

@@ -4,14 +4,13 @@ import { esc, fmtDate, parseDecimal, parseMoney, decimalInput, moneyInput, today
 import { icon, campo, segmentado, lerForm, mostrarErros, toast, confirmar, baixarArquivo } from '../ui.js';
 import { ATRASO } from '../calc.js';
 import * as pwa from '../instalar.js';
-import { CAMPOS_AJUDA } from '../mensagens.js';
+import { VERSAO_ATUAL } from '../novidades.js';
 import { gerarExemplo } from '../exemplo.js';
 
 
 import { lerTema, escolherTema } from '../tema.js';
 
 export function render({ d }) {
-  const m = d.config.mensagens;
   const tema = lerTema();
   const temDados = d.clientes.length || d.emprestimos.length;
   const ultimo = d.ultimoBackup ? fmtDate(d.ultimoBackup.slice(0, 10)) : 'nunca';
@@ -35,14 +34,7 @@ export function render({ d }) {
             ${campo({ name: 'atrasoValor', label: 'Multa por dia', value: d.config.atrasoTipo === 'fixo' ? moneyInput(d.config.atrasoValor) : decimalInput(d.config.atrasoValor), sufixo: d.config.atrasoTipo === 'fixo' ? 'R$ por dia' : '% ao dia', attrs: 'inputmode="decimal" autocomplete="off"' })}
           </div>
         </section>
-        <section class="card form-card">
-          <h2>Mensagens do WhatsApp</h2>
-          <p class="help">Campos que você pode usar: ${esc(CAMPOS_AJUDA)}</p>
-          ${campo({ name: 'msg_lembrete', label: 'Lembrete de vencimento', value: m.lembrete, type: 'textarea' })}
-          ${campo({ name: 'msg_atraso', label: 'Cobrança de parcela atrasada', value: m.atraso, type: 'textarea' })}
-          ${campo({ name: 'msg_recibo', label: 'Recibo de pagamento', value: m.recibo, type: 'textarea' })}
-          <button type="button" class="btn btn-sm btn-ghost" data-acao="restaurar-mensagens">Restaurar mensagens padrão</button>
-        </section>
+        <p class="muted small">Os modelos das mensagens do WhatsApp ficam em <a href="#/mensagens">Mensagens</a>.</p>
         <div class="form-actions sticky-actions"><button type="submit" class="btn btn-primary">${icon('check')}<span>Salvar ajustes</span></button></div>
       </form>
 
@@ -77,7 +69,7 @@ export function render({ d }) {
           <button type="button" class="btn btn-ghost btn-danger-text" data-acao="apagar-tudo" ${temDados ? '' : 'disabled'}>${icon('trash')}<span>Apagar todos os dados</span></button>
         </div>
       </section>
-      <p class="muted center small">${esc(APP.nome)} · versão 0.2</p>`,
+      <p class="muted center small">${esc(APP.nome)} · versão ${VERSAO_ATUAL}</p>`,
     montar(root) {
       const form = root.querySelector('form[data-form="ajustes"]');
       form.addEventListener('change', (ev) => {
@@ -113,7 +105,6 @@ export const forms = {
       pix: v.pix.trim(),
       atrasoTipo,
       atrasoValor,
-      mensagens: { lembrete: v.msg_lembrete, atraso: v.msg_atraso, recibo: v.msg_recibo },
     });
     toast('Ajustes salvos.');
   },
@@ -148,13 +139,6 @@ export const acoes = {
   'dispensar-instalacao'(dados, el, ctx) {
     pwa.dispensar();
     ctx.render(true);
-  },
-  'restaurar-mensagens'() {
-    const form = document.querySelector('form[data-form="ajustes"]');
-    form.elements.msg_lembrete.value = store.MENSAGENS_PADRAO.lembrete;
-    form.elements.msg_atraso.value = store.MENSAGENS_PADRAO.atraso;
-    form.elements.msg_recibo.value = store.MENSAGENS_PADRAO.recibo;
-    toast('Mensagens padrão de volta. Clique em Salvar ajustes para manter.');
   },
   async 'recomecar-demo'(dados, el, ctx) {
     const ok = await confirmar({ titulo: 'Recomeçar demonstração', texto: 'Voltar aos dados de exemplo do começo? O que você mudou na demonstração será apagado.', ok: 'Recomeçar' });

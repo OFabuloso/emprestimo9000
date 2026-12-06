@@ -7,6 +7,13 @@ import * as painel from './views/painel.js';
 import * as clientes from './views/clientes.js';
 import * as emprestimos from './views/emprestimos.js';
 import * as ajustes from './views/ajustes.js';
+import * as pagamentos from './views/pagamentos.js';
+import * as caixa from './views/caixa.js';
+import * as relatorios from './views/relatorios.js';
+import * as simulador from './views/simulador.js';
+import * as mensagensView from './views/mensagens.js';
+import * as ajuda from './views/ajuda.js';
+import { renderMenu, iniciarMenu, fecharMenu } from './nav.js';
 import { gerarExemplo } from './exemplo.js';
 import { iniciarTema } from './tema.js';
 import * as pwa from './instalar.js';
@@ -20,17 +27,34 @@ const ROTAS = [
   [/^\/emprestimos\/([^/]+)\/editar$/, emprestimos.formulario, ['id']],
   [/^\/emprestimos\/([^/]+)$/, emprestimos.detalhe, ['id']],
   [/^\/ajustes$/, ajustes.render],
+  [/^\/pagamentos$/, pagamentos.lista],
+  [/^\/caixa$/, caixa.render],
+  [/^\/relatorios$/, relatorios.render],
+  [/^\/simulador$/, simulador.render],
+  [/^\/mensagens$/, mensagensView.render],
+  [/^\/duvidas$/, ajuda.duvidas],
+  [/^\/sugestoes$/, ajuda.sugestoes],
+  [/^\/suporte$/, ajuda.suporte],
+  [/^\/novidades$/, ajuda.novidades],
 ];
 
 const ACOES = {
   ...clientes.acoes,
   ...emprestimos.acoes,
   ...ajustes.acoes,
+  ...pagamentos.acoes,
+  ...caixa.acoes,
+  ...relatorios.acoes,
+  ...mensagensView.acoes,
+  ...ajuda.acoes,
   'fechar-modal': () => fecharModal(),
   recarregar: () => location.reload(),
 };
 
-const FORMS = { ...clientes.forms, ...emprestimos.forms, ...ajustes.forms };
+const FORMS = {
+  ...clientes.forms, ...emprestimos.forms, ...ajustes.forms, ...pagamentos.forms, ...caixa.forms,
+  ...simulador.forms, ...mensagensView.forms, ...ajuda.forms,
+};
 
 const main = document.getElementById('view');
 let rotaAtual = null;
@@ -88,6 +112,7 @@ function render(force = false) {
 
   const secao = path.split('/')[1] || 'painel';
   document.body.dataset.secao = secao;
+  renderMenu(store.get(), today());
   document.body.dataset.estatico = v.estatico ? 'sim' : 'nao';
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === secao) a.setAttribute('aria-current', 'page');
@@ -121,7 +146,7 @@ document.addEventListener('submit', (e) => {
   const form = e.target.closest('form[data-form]');
   if (!form) return;
   e.preventDefault();
-  FORMS[form.dataset.form]?.(form, ctx());
+  FORMS[form.dataset.form]?.(form, ctx(), e);
 });
 
 // Busca nas listas sem redesenhar a página.
@@ -152,6 +177,7 @@ document.addEventListener('pointermove', (e) => {
 
 window.addEventListener('hashchange', () => {
   fecharModal();
+  fecharMenu();
   render(true);
 });
 
@@ -185,6 +211,7 @@ window.addEventListener('appinstalled', () => {
 
 document.querySelectorAll('[data-app-nome]').forEach((el) => { el.textContent = APP.nome; });
 iniciarTema();
+iniciarMenu();
 iniciarModal();
 const inicial = store.carregar();
 if (APP.demo) {
