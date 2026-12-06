@@ -79,7 +79,7 @@ export function detalhe({ d, hoje, params }) {
       </header>
       <section class="kpis kpis-3">
         <div class="kpi kpi-brand"><span class="kpi-label">Deve hoje</span><strong class="kpi-value">${money(r.saldo)}</strong><span class="kpi-sub">${plural(r.ativos, 'empréstimo ativo', 'empréstimos ativos')}</span></div>
-        <div class="kpi"><span class="kpi-label">Já pagou</span><strong class="kpi-value">${money(r.pago)}</strong></div>
+        <div class="kpi kpi-ok"><span class="kpi-label">Já pagou</span><strong class="kpi-value">${money(r.pago)}</strong></div>
         <div class="kpi"><span class="kpi-label">Total emprestado</span><strong class="kpi-value">${money(r.emprestado)}</strong><span class="kpi-sub">${plural(r.total, 'empréstimo', 'empréstimos')}</span></div>
       </section>
       <section class="card">

@@ -8,17 +8,7 @@ import { CAMPOS_AJUDA } from '../mensagens.js';
 import { gerarExemplo } from '../exemplo.js';
 
 
-export function lerTema() {
-  try { return localStorage.getItem(APP.temaKey) || 'auto'; } catch { return 'auto'; }
-}
-
-export function aplicarTema(tema = lerTema()) {
-  const html = document.documentElement;
-  if (tema === 'auto') html.removeAttribute('data-theme');
-  else html.setAttribute('data-theme', tema);
-  const escuro = tema === 'escuro' || (tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#0f1218' : '#f4f5f7');
-}
+import { lerTema, escolherTema } from '../tema.js';
 
 export function render({ d }) {
   const m = d.config.mensagens;
@@ -58,6 +48,7 @@ export function render({ d }) {
 
       <section class="card form-card">
         <h2>Aparência</h2>
+        <p class="muted small">Automático segue o tema do aparelho. Dá para trocar a qualquer momento pelo botão de sol e lua no topo da tela (no computador, no fim do menu).</p>
         <div class="chips" role="radiogroup" aria-label="Tema">
           ${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${tema === k}" class="chip${tema === k ? ' active' : ''}" data-acao="tema" data-tema="${k}">${t}</button>`).join('')}
         </div>
@@ -147,10 +138,8 @@ export const acoes = {
     baixarArquivo(nome, json);
     toast('Backup baixado. Guarde o arquivo em um lugar seguro.');
   },
-  tema({ tema }, el, ctx) {
-    try { localStorage.setItem(APP.temaKey, tema); } catch { /* sem armazenamento */ }
-    aplicarTema(tema);
-    ctx.render(true);
+  tema({ tema }) {
+    escolherTema(tema);
   },
   async instalar(dados, el, ctx) {
     await pwa.instalar();

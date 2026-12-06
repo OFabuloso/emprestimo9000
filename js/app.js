@@ -8,6 +8,7 @@ import * as clientes from './views/clientes.js';
 import * as emprestimos from './views/emprestimos.js';
 import * as ajustes from './views/ajustes.js';
 import { gerarExemplo } from './exemplo.js';
+import { iniciarTema } from './tema.js';
 import * as pwa from './instalar.js';
 
 const ROTAS = [
@@ -183,8 +184,7 @@ window.addEventListener('appinstalled', () => {
 /* ---------- Início ---------- */
 
 document.querySelectorAll('[data-app-nome]').forEach((el) => { el.textContent = APP.nome; });
-ajustes.aplicarTema();
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => ajustes.aplicarTema());
+iniciarTema();
 iniciarModal();
 const inicial = store.carregar();
 if (APP.demo) {

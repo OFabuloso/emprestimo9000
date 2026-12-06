@@ -9,5 +9,5 @@ export const APP = {
   nome: 'Emprestimo9000',
   demo,
   storageKey: demo ? 'emprestimo9000:demo:v1' : 'emprestimo9000:dados:v1',
-  temaKey: 'emprestimo9000:tema',
+  temaKey: 'emprestimo9000:tema', // o index.html repete esta chave no script que aplica o tema antes de carregar
 };

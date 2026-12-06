@@ -19,12 +19,16 @@ function kpi(rotulo, valor, sub = '', cls = '') {
 
 export function linhaParcela(d, item, hoje, { receber = true } = {}) {
   const { emprestimo: emp, cliente, parcela: p } = item;
+  // vence em até 3 dias: alerta em âmbar, como "vence hoje"
+  const logo = p.status !== 'atrasada' && p.status !== 'hoje' && diffDays(hoje, p.venc) <= 3;
   const quando = p.status === 'atrasada'
     ? `<span class="t-danger">venceu ${relDays(p.venc, hoje)}</span>`
-    : p.status === 'hoje' ? '<span class="t-warn">vence hoje</span>' : `vence ${relDays(p.venc, hoje)} · ${fmtDate(p.venc)}`;
+    : p.status === 'hoje' ? '<span class="t-warn">vence hoje</span>'
+    : logo ? `<span class="t-warn">vence ${relDays(p.venc, hoje)}</span> · ${fmtDate(p.venc)}`
+    : `vence ${relDays(p.venc, hoje)} · ${fmtDate(p.venc)}`;
   const extra = p.encargos.total ? `<small>+ ${money(p.encargos.total)} de multa</small>` : '';
   return `
-    <li class="row st-${esc(p.status)}">
+    <li class="row st-${esc(p.status)}${logo ? ' st-proxima' : ''}">
       <a class="row-main" href="#/emprestimos/${esc(emp.id)}">
         ${avatar(cliente?.nome)}
         <span class="row-text"><strong>${esc(cliente?.nome || 'Cliente removido')}</strong>
@@ -90,7 +94,7 @@ export function render({ d, hoje }) {
       <section class="kpis" aria-label="Resumo">
         ${kpi('A receber', money(p.aReceber), plural(p.ativos, 'empréstimo ativo', 'empréstimos ativos'), 'kpi-brand')}
         ${kpi('Em atraso', money(p.emAtraso), p.clientesAtrasados ? plural(p.clientesAtrasados, 'cliente', 'clientes') : 'ninguém atrasado', p.emAtraso ? 'kpi-danger' : '')}
-        ${kpi(`Recebido em ${monthName(hoje)}`, money(p.recebidoMes))}
+        ${kpi(`Recebido em ${monthName(hoje)}`, money(p.recebidoMes), '', 'kpi-ok')}
         ${kpi('Capital emprestado', money(p.capital), 'nos empréstimos ativos')}
         ${kpi('Juros previstos', money(p.jurosPrevistos), 'nos empréstimos ativos')}
       </section>

@@ -31,6 +31,7 @@
   --brand-strong: #2c3a5c;
   --brand-soft: #eef0f5;
   --on-brand: #ffffff;
+  --realce: #ffffff;          /* item escolhido em controles segmentados */
   --accent: #b08f5a;          /* latão: só decorativo */
   --accent-texto: #7f6234;    /* latão escuro, para texto */
 
@@ -42,11 +43,12 @@
   --text: #1a1f2e;
   --muted: #646a7d;
 
-  --ok: #2b7151;      --ok-bg: #ecf5f0;
-  --warn: #85600f;    --warn-bg: #fbf4e4;  --warn-line: #d4a54a;
-  --danger: #a8392d;  --danger-bg: #fbeeec;
+  /* esmeralda = dinheiro entrando; âmbar = vence logo; coral = atraso */
+  --ok: #047a55;      --ok-bg: #e6f6ef;
+  --warn: #8a5a00;    --warn-bg: #fdf3df;  --warn-line: #e0a63a;
+  --danger: #b83f35;  --danger-bg: #fdeceb;
   --info: #3d5a88;    --info-bg: #eef2f8;
-  --whats: #1d744a;   --whats-bg: #edf6f0;
+  --whats: #08774b;   --whats-bg: #e8f6ef;
 
   --nota: #1b2440;
   --nota-texto: #f5f3ee;
@@ -58,6 +60,11 @@
   /* avatares: tons das cédulas do Real, apagados */
   --av1: #4a6a94; --av2: #75609a; --av3: #7f6129; --av4: #3f7566; --av5: #5d6778; --av6: #7d5e4a;
   --av-mix: 11%;
+
+  /* só o tema escuro usa: luz de fundo, luz no topo dos cartões e brilho do quadro de números */
+  --bg-luz: none;
+  --card-luz: none;
+  --brilho-destaque: 0 0 0 0 transparent;
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -72,28 +79,46 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="claro"]) {
-    --brand: #e6e3dc; --brand-strong: #f4f2ed; --brand-soft: #232937; --on-brand: #151922;
+    /* azul-noite: fundo profundo, bordas em cinza translúcido, brilho leve nos cartões */
+    --brand: #e6e3dc; --brand-strong: #f4f2ed; --brand-soft: #1a2236; --on-brand: #0f1424; --realce: #222b42;
     --accent: #c9a96e; --accent-texto: #d6b984;
-    --bg: #0f1218; --surface: #161a22; --surface-2: #1b2029; --line: #252b36; --line-strong: #333b49; --text: #e8eaef; --muted: #9aa0b0;
-    --ok: #7cc8a0; --ok-bg: #15291f; --warn: #e0b765; --warn-bg: #2b2414; --warn-line: #d6ab55; --danger: #f0958a; --danger-bg: #33191a;
-    --info: #a3badf; --info-bg: #1a2436; --whats: #72d29e; --whats-bg: #132a1e;
-    --nota: #1c2338; --nota-texto: #f5f3ee; --nota-linha: rgba(255, 255, 255, .035); --nota-filete: rgba(201, 169, 110, .38); --nota-luz: rgba(255, 255, 255, .05); --brilho: rgba(255, 255, 255, .75);
+    --bg: #0b0f19; --surface: #111726; --surface-2: #161d2e;
+    --line: rgba(148, 163, 184, .12); --line-strong: rgba(148, 163, 184, .22);
+    --text: #e7eaf3; --muted: #959fb6;
+    /* esmeralda = dinheiro entrando; âmbar = vence logo; coral = atraso */
+    --ok: #34d399; --ok-bg: rgba(52, 211, 153, .12);
+    --warn: #f5b544; --warn-bg: rgba(245, 181, 68, .12); --warn-line: #f5b544;
+    --danger: #ff7f72; --danger-bg: rgba(255, 127, 114, .12);
+    --info: #9cb7f0; --info-bg: rgba(120, 150, 235, .12); --whats: #3fd497; --whats-bg: rgba(63, 212, 151, .11);
+    --nota: #142046; --nota-texto: #f5f3ee; --nota-linha: rgba(255, 255, 255, .04); --nota-filete: rgba(201, 169, 110, .42); --nota-luz: rgba(130, 160, 255, .12); --brilho: rgba(255, 255, 255, .75);
     --av1: #9fb6d6; --av2: #b7a6d4; --av3: #d2b27a; --av4: #8fc3b3; --av5: #aab2c0; --av6: #c9ab96; --av-mix: 15%;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -10px rgba(0, 0, 0, .5);
-    --shadow-hover: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -12px rgba(0, 0, 0, .6);
+    --bg-luz: radial-gradient(1200px 560px at 72% -180px, rgba(56, 88, 200, .16), transparent 70%);
+    --card-luz: linear-gradient(180deg, rgba(148, 163, 184, .05), rgba(148, 163, 184, 0) 160px);
+    --shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 1px 2px rgba(0, 0, 0, .45), 0 18px 40px -26px rgba(0, 0, 0, .95), 0 0 48px -30px rgba(96, 130, 255, .32);
+    --shadow-hover: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 30px -14px rgba(0, 0, 0, .8), 0 0 40px -20px rgba(96, 130, 255, .35);
+    --brilho-destaque: 0 0 80px -34px rgba(96, 130, 255, .5);
     color-scheme: dark;
   }
 }
 :root[data-theme="escuro"] {
-  --brand: #e6e3dc; --brand-strong: #f4f2ed; --brand-soft: #232937; --on-brand: #151922;
+  /* azul-noite: fundo profundo, bordas em cinza translúcido, brilho leve nos cartões */
+  --brand: #e6e3dc; --brand-strong: #f4f2ed; --brand-soft: #1a2236; --on-brand: #0f1424; --realce: #222b42;
   --accent: #c9a96e; --accent-texto: #d6b984;
-  --bg: #0f1218; --surface: #161a22; --surface-2: #1b2029; --line: #252b36; --line-strong: #333b49; --text: #e8eaef; --muted: #9aa0b0;
-  --ok: #7cc8a0; --ok-bg: #15291f; --warn: #e0b765; --warn-bg: #2b2414; --warn-line: #d6ab55; --danger: #f0958a; --danger-bg: #33191a;
-  --info: #a3badf; --info-bg: #1a2436; --whats: #72d29e; --whats-bg: #132a1e;
-  --nota: #1c2338; --nota-texto: #f5f3ee; --nota-linha: rgba(255, 255, 255, .035); --nota-filete: rgba(201, 169, 110, .38); --nota-luz: rgba(255, 255, 255, .05); --brilho: rgba(255, 255, 255, .75);
+  --bg: #0b0f19; --surface: #111726; --surface-2: #161d2e;
+  --line: rgba(148, 163, 184, .12); --line-strong: rgba(148, 163, 184, .22);
+  --text: #e7eaf3; --muted: #959fb6;
+  /* esmeralda = dinheiro entrando; âmbar = vence logo; coral = atraso */
+  --ok: #34d399; --ok-bg: rgba(52, 211, 153, .12);
+  --warn: #f5b544; --warn-bg: rgba(245, 181, 68, .12); --warn-line: #f5b544;
+  --danger: #ff7f72; --danger-bg: rgba(255, 127, 114, .12);
+  --info: #9cb7f0; --info-bg: rgba(120, 150, 235, .12); --whats: #3fd497; --whats-bg: rgba(63, 212, 151, .11);
+  --nota: #142046; --nota-texto: #f5f3ee; --nota-linha: rgba(255, 255, 255, .04); --nota-filete: rgba(201, 169, 110, .42); --nota-luz: rgba(130, 160, 255, .12); --brilho: rgba(255, 255, 255, .75);
   --av1: #9fb6d6; --av2: #b7a6d4; --av3: #d2b27a; --av4: #8fc3b3; --av5: #aab2c0; --av6: #c9ab96; --av-mix: 15%;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -10px rgba(0, 0, 0, .5);
-  --shadow-hover: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 28px -12px rgba(0, 0, 0, .6);
+  --bg-luz: radial-gradient(1200px 560px at 72% -180px, rgba(56, 88, 200, .16), transparent 70%);
+  --card-luz: linear-gradient(180deg, rgba(148, 163, 184, .05), rgba(148, 163, 184, 0) 160px);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 1px 2px rgba(0, 0, 0, .45), 0 18px 40px -26px rgba(0, 0, 0, .95), 0 0 48px -30px rgba(96, 130, 255, .32);
+  --shadow-hover: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 30px -14px rgba(0, 0, 0, .8), 0 0 40px -20px rgba(96, 130, 255, .35);
+  --brilho-destaque: 0 0 80px -34px rgba(96, 130, 255, .5);
   color-scheme: dark;
 }
 
@@ -103,7 +128,7 @@
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.55;
-  color: var(--text); background: var(--bg);
+  color: var(--text); background: var(--bg-luz) no-repeat, var(--bg);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: tabular-nums;
 }
@@ -132,6 +157,7 @@ body { overflow-x: clip; }
 .pad { padding: 16px 20px; margin: 0; }
 .t-danger { color: var(--danger); font-weight: 550; }
 .t-warn { color: var(--warn); font-weight: 550; }
+.t-ok { color: var(--ok); }
 .ic { width: 20px; height: 20px; flex: none; }
 @media (min-width: 960px) { h1 { font-size: 2.15rem; } }
 
@@ -159,6 +185,44 @@ body { overflow-x: clip; }
   padding: 1px 8px; border-radius: 99px; color: var(--accent-texto);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
 }
+
+/* Troca de tema: botão de sol/lua no topo (celular) e chave Claro | Escuro no fim do menu (computador).
+   O tema na tela fica em html[data-tema-efetivo], posto pelo js/tema.js e pelo script do index.html. */
+.tema-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 24, 40, .05);
+  transition: border-color .2s, transform .25s var(--suave);
+}
+.tema-btn:active { transform: scale(.92); }
+.tema-btn .ic { grid-area: 1 / 1; width: 19px; height: 19px; stroke-width: 1.8; transition: transform .55s var(--suave), opacity .3s; }
+/* no claro aparece a lua (toque para escurecer); no escuro, o sol */
+.tema-btn .ic-sol { opacity: 0; transform: rotate(-90deg) scale(.5); }
+[data-tema-efetivo="escuro"] .tema-btn .ic-sol { opacity: 1; transform: none; }
+[data-tema-efetivo="escuro"] .tema-btn .ic-lua { opacity: 0; transform: rotate(90deg) scale(.5); }
+
+.tema-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  padding: 3px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.tema-switch::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+  border-radius: 8px; background: var(--realce);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(20, 24, 40, .08);
+  transition: transform .45s var(--suave);
+}
+[data-tema-efetivo="escuro"] .tema-switch::before { transform: translateX(100%); }
+.tema-switch button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  color: var(--muted); font-size: .82rem; font-weight: 550; transition: color .2s;
+}
+.tema-switch button .ic { width: 16px; height: 16px; stroke-width: 1.8; transition: transform .55s var(--suave); }
+.tema-switch button[aria-checked="true"] { color: var(--text); font-weight: 650; }
+.sidebar .tema-switch { margin-top: -12px; }
+
+/* a troca de tema faz uma transição suave da tela inteira */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 
 .view {
   width: 100%; min-width: 0; max-width: 1080px; margin: 0 auto;
@@ -213,7 +277,7 @@ body[data-estatico="sim"] .fab, body[data-secao="ajustes"] .fab { display: none;
   .sidebar {
     display: flex; flex-direction: column; gap: 26px;
     position: sticky; top: 0; height: 100vh; padding: 24px 18px;
-    background: var(--bg); border-right: 1px solid var(--line);
+    background: transparent; border-right: 1px solid var(--line);
   }
   .sidebar .brand { padding: 0 6px; }
   .side-nav { display: flex; flex-direction: column; gap: 2px; }
@@ -303,7 +367,7 @@ label.btn input[type=file] { display: none; }
 /* ---------- Cartões ---------- */
 
 .card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card-luz), var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
@@ -320,22 +384,25 @@ label.btn input[type=file] { display: none; }
 .kpis {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px;
   background: var(--line); border: 1px solid var(--line); border-radius: 16px;
-  overflow: hidden; box-shadow: var(--shadow); margin-bottom: 20px;
+  overflow: hidden; box-shadow: var(--shadow), var(--brilho-destaque); margin-bottom: 20px;
 }
 .kpi {
   container-type: inline-size;
-  background: var(--surface);
+  background: var(--card-luz), var(--surface);
   padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
 }
-.kpi-label { color: var(--muted); font-size: .79rem; font-weight: 550; display: inline-flex; align-items: center; gap: 7px; }
+.kpi-label { color: var(--muted); font-size: .79rem; font-weight: 550; display: inline-flex; align-items: flex-start; gap: 7px; }
 .kpi-value {
+  font-variant-numeric: tabular-nums lining-nums;
   font-family: var(--serif); font-weight: 500; letter-spacing: -.01em;
   font-size: 1.45rem; font-size: min(1.45rem, 12.5cqi);
   line-height: 1.25; overflow-wrap: anywhere;
 }
 .kpi-sub { color: var(--muted); font-size: .77rem; }
-.kpi-danger .kpi-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); flex: none; }
+.kpi-danger .kpi-label::before { content: ""; width: 6px; height: 6px; margin-top: calc(.775em - 3px); border-radius: 50%; background: var(--danger); flex: none; }
 .kpi-danger .kpi-value { color: var(--danger); }
+.kpi-ok .kpi-label::before { content: ""; width: 6px; height: 6px; margin-top: calc(.775em - 3px); border-radius: 50%; background: var(--ok); flex: none; }
+.kpi-ok .kpi-value { color: var(--ok); }
 /* número sobrando sozinho na linha ocupa a largura toda */
 .kpi:not(.kpi-brand):last-child:nth-child(even) { grid-column: 1 / -1; }
 
@@ -388,21 +455,26 @@ label.btn input[type=file] { display: none; }
 @media (hover: hover) { .row:has(> a.row-main):hover { background: var(--surface-2); } }
 /* fio na lateral: atrasada em vermelho, vence hoje em amarelo */
 .row.st-atrasada { box-shadow: inset 2px 0 0 var(--danger); }
-.row.st-hoje { box-shadow: inset 2px 0 0 var(--warn-line); }
+.row.st-hoje, .row.st-proxima { box-shadow: inset 2px 0 0 var(--warn-line); }
 .row-main { display: flex; align-items: center; gap: 13px; min-width: 0; color: inherit; }
 .row-main:hover { text-decoration: none; }
 .row-text { display: flex; flex-direction: column; min-width: 0; }
 .row-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
 .row-text small, .row-amount small { color: var(--muted); font-size: .81rem; }
 .row-amount { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.row-amount strong { font-family: var(--serif); font-size: 1.12rem; font-weight: 500; letter-spacing: -.005em; line-height: 1.25; }
+.row-amount strong { font-variant-numeric: tabular-nums lining-nums; font-family: var(--serif); font-size: 1.12rem; font-weight: 500; letter-spacing: -.005em; line-height: 1.25; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; grid-column: 1 / -1; }
+/* Listas com valores: as linhas usam as colunas da lista (subgrid), então os valores em R$
+   terminam todos na mesma borda, mesmo com botões de larguras diferentes ("Cobrar", "Lembrar"). */
+.list:has(> .row > .row-amount) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.list:has(> .row > .row-amount) > .row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .row-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 6px; }
 .row-progress .progress { width: 90px; flex: none; }
 .chev { color: var(--muted); stroke-width: 1.7; transition: transform .25s var(--suave), color .2s; }
 .row:hover .chev { transform: translateX(2px); color: var(--text); }
 @media (min-width: 700px) {
   .row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .list:has(> .row > .row-amount) { grid-template-columns: minmax(0, 1fr) auto auto; }
   .row-actions { grid-column: auto; min-width: 0; }
 }
 
@@ -436,7 +508,7 @@ label.btn input[type=file] { display: none; }
 
 .progress { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; width: 100%; }
 .progress span {
-  display: block; height: 100%; background: var(--brand); border-radius: 99px;
+  display: block; height: 100%; background: var(--ok); border-radius: 99px;
   transform-origin: left; animation: encher .9s var(--suave) both .1s;
 }
 @keyframes encher { from { transform: scaleX(0); } }
@@ -559,7 +631,7 @@ fieldset.field legend { font-weight: 600; font-size: .86rem; padding: 0; margin-
 }
 .seg-opt:hover span { color: var(--text); }
 .seg-opt input:checked + span {
-  background: var(--surface); color: var(--text); font-weight: 650;
+  background: var(--realce); color: var(--text); font-weight: 650;
   box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(20, 24, 40, .08);
 }
 .seg-opt input:focus-visible + span { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 1px; }
@@ -735,6 +807,14 @@ details.mais summary { cursor: pointer; font-weight: 600; color: var(--brand); m
   .seg-opt:hover input:not(:checked) + span { background: color-mix(in srgb, var(--surface) 55%, transparent); }
   .brand:hover img { transform: rotate(-10deg); }
 
+  /* tema: o ícone gira de leve; a opção não escolhida acende */
+  .tema-btn:hover { border-color: var(--line-strong); }
+  :root:not([data-tema-efetivo="escuro"]) .tema-btn:hover .ic-lua { transform: rotate(-18deg); }
+  [data-tema-efetivo="escuro"] .tema-btn:hover .ic-sol { transform: rotate(45deg); }
+  .tema-switch button:hover { color: var(--text); }
+  .tema-switch button:hover .ic-sol { transform: rotate(45deg); }
+  .tema-switch button:hover .ic-lua { transform: rotate(-18deg); }
+
   /* ao pressionar, o botão afunda de leve (vence o "sobe" do hover) */
   .btn:not([disabled]):hover:active { transform: scale(.985); }
   .fab:hover:active { transform: scale(.95); }
@@ -755,4 +835,5 @@ details.mais summary { cursor: pointer; font-weight: 600; color: var(--brand); m
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

@@ -358,7 +358,7 @@ export function detalhe({ d, hoje, params }) {
       <td data-label="${r.sojuros ? 'Período' : 'Parcela'}">${r.sojuros ? `${p.n}º` : `${p.n}/${r.parcelas.length}`}</td>
       <td data-label="Vencimento">${fmtDate(p.venc)}${p.status === 'atrasada' ? `<small class="t-danger">${p.encargos.dias} dia(s) de atraso</small>` : ''}</td>
       <td data-label="${r.sojuros ? 'Juros' : 'Valor'}" class="num">${money(p.valor)}${r.sojuros && p.base !== emp.valor ? `<small>sobre ${money(p.base)}</small>` : ''}</td>
-      <td data-label="Pago" class="num">${p.pago ? money(p.pago) : '—'}</td>
+      <td data-label="Pago" class="num">${p.pago ? `<span class="t-ok">${money(p.pago)}</span>` : '—'}</td>
       <td data-label="A pagar" class="num">${p.saldo ? `<strong>${money(p.devido)}</strong>${p.encargos.total ? `<small>inclui ${money(p.encargos.total)} de multa</small>` : ''}` : '—'}</td>
       <td data-label="Situação">${badge(p.status)}</td>
       <td class="td-actions">${p.saldo ? `<a class="btn-icon btn-icon-whats" href="${esc(linkCobranca(d, cliente, emp, p))}" target="_blank" rel="noopener" title="Enviar no WhatsApp" aria-label="Enviar ${esc(rotuloParcela(emp, p))} no WhatsApp">${icon('whatsapp')}</a><button type="button" class="btn btn-sm btn-tonal" data-acao="receber" data-emp="${esc(emp.id)}" data-parcela="${p.n}">Receber</button>` : ''}</td>
@@ -368,7 +368,7 @@ export function detalhe({ d, hoje, params }) {
     <li class="row">
       <span class="row-main">
         <span class="avatar avatar-ok">${icon('check')}</span>
-        <span class="row-text"><strong>${money(p.valor + (p.multa || 0))}</strong>
+        <span class="row-text"><strong class="t-ok">${money(p.valor + (p.multa || 0))}</strong>
         <small>${fmtDate(p.data)} · ${esc(p.forma || '')} · ${esc(descreverPagamento(emp, p))}${p.obs ? ` · ${esc(p.obs)}` : ''}</small></span>
       </span>
       <span class="row-actions">
@@ -380,11 +380,11 @@ export function detalhe({ d, hoje, params }) {
   const kpis = r.sojuros
     ? `<div class="kpi kpi-brand"><span class="kpi-label">Falta receber</span><strong class="kpi-value">${money(r.saldo)}</strong><span class="kpi-sub">${money(r.principal)} emprestado + ${money(r.jurosAbertos)} de juros</span></div>
        <div class="kpi ${r.atrasadas.length ? 'kpi-danger' : ''}"><span class="kpi-label">Em atraso</span><strong class="kpi-value">${money(r.atrasadas.reduce((t, p) => t + p.devido, 0))}</strong><span class="kpi-sub">${r.atrasadas.length ? plural(r.atrasadas.length, 'período', 'períodos') : 'nada atrasado'}</span></div>
-       <div class="kpi"><span class="kpi-label">Juros recebidos</span><strong class="kpi-value">${money(r.pago - r.amortizado)}</strong><span class="kpi-sub">${plural(r.pagas, 'período pago', 'períodos pagos')}</span></div>
-       <div class="kpi"><span class="kpi-label">Emprestado devolvido</span><strong class="kpi-value">${money(r.amortizado)}</strong><span class="kpi-sub">de ${money(emp.valor)}</span></div>`
+       <div class="kpi kpi-ok"><span class="kpi-label">Juros recebidos</span><strong class="kpi-value">${money(r.pago - r.amortizado)}</strong><span class="kpi-sub">${plural(r.pagas, 'período pago', 'períodos pagos')}</span></div>
+       <div class="kpi kpi-ok"><span class="kpi-label">Emprestado devolvido</span><strong class="kpi-value">${money(r.amortizado)}</strong><span class="kpi-sub">de ${money(emp.valor)}</span></div>`
     : `<div class="kpi kpi-brand"><span class="kpi-label">Falta receber</span><strong class="kpi-value">${money(r.saldo)}</strong><span class="kpi-sub">${r.pagas}/${r.parcelas.length} parcelas pagas</span></div>
        <div class="kpi ${r.atrasadas.length ? 'kpi-danger' : ''}"><span class="kpi-label">Em atraso</span><strong class="kpi-value">${money(r.atrasadas.reduce((t, p) => t + p.devido, 0))}</strong><span class="kpi-sub">${r.atrasadas.length ? plural(r.atrasadas.length, 'parcela', 'parcelas') : 'nada atrasado'}</span></div>
-       <div class="kpi"><span class="kpi-label">Já recebido</span><strong class="kpi-value">${money(r.pago + r.encargosPagos)}</strong>${r.encargosPagos ? `<span class="kpi-sub">inclui ${money(r.encargosPagos)} de multa</span>` : ''}</div>
+       <div class="kpi kpi-ok"><span class="kpi-label">Já recebido</span><strong class="kpi-value">${money(r.pago + r.encargosPagos)}</strong>${r.encargosPagos ? `<span class="kpi-sub">inclui ${money(r.encargosPagos)} de multa</span>` : ''}</div>
        <div class="kpi"><span class="kpi-label">Total com juros</span><strong class="kpi-value">${money(r.total)}</strong><span class="kpi-sub">${money(r.juros)} de juros</span></div>`;
 
   return {
