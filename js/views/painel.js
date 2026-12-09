@@ -4,6 +4,7 @@ import { icon, avatar, vazio } from '../ui.js';
 import { linkCobranca } from '../mensagens.js';
 import { APP } from '../marca.js';
 import { avisoInstalar } from '../instalar.js';
+import * as sessao from '../sessao.js';
 
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
@@ -48,7 +49,8 @@ function avisos(d, hoje) {
     out.push(`<div class="banner banner-info">${icon('alert')}<span><strong>Demonstração</strong> com clientes e empréstimos fictícios. Teste à vontade: cadastre, receba e cobre. Nada sai deste navegador.</span><button type="button" class="btn btn-sm btn-secondary" data-acao="recomecar-demo">Recomeçar demonstração</button></div>`);
   } else if (d.exemplo) {
     out.push(`<div class="banner banner-info">${icon('alert')}<span>Você está vendo <strong>dados de exemplo</strong>. Quando quiser começar de verdade, apague tudo.</span><button type="button" class="btn btn-sm btn-secondary" data-acao="apagar-exemplo">Apagar exemplo</button></div>`);
-  } else if (d.emprestimos.length) {
+  } else if (d.emprestimos.length && !sessao.comServidor()) {
+    // com conta os dados já ficam no servidor; o lembrete de backup é só para o modo sem conta
     const dias = d.ultimoBackup ? diffDays(d.ultimoBackup.slice(0, 10), hoje) : null;
     if (dias === null || dias >= 7) {
       const quando = dias === null ? 'Você ainda não fez nenhum backup.' : `Seu último backup foi há ${dias} dias.`;

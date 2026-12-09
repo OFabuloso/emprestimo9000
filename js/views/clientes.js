@@ -4,6 +4,24 @@ import { money, esc, fmtPhone, normalize, plural } from '../format.js';
 import { icon, avatar, badge, vazio, campo, lerForm, mostrarErros, abrirModal, fecharModal, toast, confirmar } from '../ui.js';
 import { linkContato } from '../mensagens.js';
 import { linhaEmprestimo } from './emprestimos.js';
+import * as sessao from '../sessao.js';
+
+// Dono com funcionários: clientes separados por carteira.
+const comCarteiras = () => sessao.logado() && sessao.ehDono() && sessao.funcionarios().length > 0;
+
+function filtroCarteira(query) {
+  if (!comCarteiras() || !query.carteira) return { ativo: false };
+  if (query.carteira === 'dono') return { ativo: true, valor: null, nome: 'Você' };
+  const id = Number(query.carteira);
+  return { ativo: true, valor: id, nome: sessao.nomeCarteira(id) };
+}
+
+function chipsCarteira(query) {
+  if (!comCarteiras()) return '';
+  const atual = query.carteira || '';
+  const chip = (valor, texto) => `<a class="chip${atual === valor ? ' active' : ''}" href="#/clientes${valor ? `?carteira=${valor}` : ''}">${esc(texto)}</a>`;
+  return `<div class="chips carteira-chips" role="navigation" aria-label="Carteiras">${chip('', 'Todas')}${chip('dono', 'Você')}${sessao.funcionarios().map((f) => chip(String(f.id), f.nome)).join('')}</div>`;
+}
 
 export function resumoCliente(d, clienteId, hoje) {
   let ativos = 0, saldo = 0, emprestado = 0, pago = 0, atrasado = false, total = 0;
@@ -21,12 +39,15 @@ export function resumoCliente(d, clienteId, hoje) {
 
 /* ---------- Lista ---------- */
 
-export function lista({ d, hoje }) {
+export function lista({ d: tudo, hoje, query = {} }) {
+  const filtro = filtroCarteira(query);
+  const d = filtro.ativo ? { ...tudo, clientes: tudo.clientes.filter((c) => (c.carteira ?? null) === filtro.valor) } : tudo;
+  const mostrarCarteira = comCarteiras() && !filtro.ativo;
   const btnNovo = `<button type="button" class="btn btn-primary" data-acao="novo-cliente">${icon('plus')}<span>Novo cliente</span></button>`;
   if (!d.clientes.length) {
     return {
       titulo: 'Clientes',
-      html: `<header class="page-head"><h1>Clientes</h1></header>${vazio({ ic: 'users', titulo: 'Nenhum cliente ainda', texto: 'Cadastre quem pega dinheiro emprestado com você.', acoes: btnNovo })}`,
+      html: `<header class="page-head"><h1>Clientes</h1></header>${chipsCarteira(query)}${vazio({ ic: 'users', titulo: filtro.ativo ? `Nenhum cliente na carteira de ${filtro.nome}` : 'Nenhum cliente ainda', texto: sessao.ehFuncionario() ? 'Os clientes que você cadastrar ficam na sua carteira.' : 'Cadastre quem pega dinheiro emprestado com você.', acoes: btnNovo })}`,
     };
   }
   const linhas = [...d.clientes]
@@ -38,7 +59,7 @@ export function lista({ d, hoje }) {
         <li class="row" data-busca="${esc(normalize(c.nome + ' ' + c.tel + ' ' + c.cpf))}">
           <a class="row-main" href="#/clientes/${esc(c.id)}">
             ${avatar(c.nome)}
-            <span class="row-text"><strong>${esc(c.nome)}</strong><small>${esc(fmtPhone(c.tel) || 'Sem telefone')} · ${sub}</small></span>
+            <span class="row-text"><strong>${esc(c.nome)}</strong><small>${esc(fmtPhone(c.tel) || 'Sem telefone')} · ${sub}${mostrarCarteira ? ` · <span class="tag-carteira">${esc(sessao.nomeCarteira(c.carteira))}</span>` : ''}</small></span>
           </a>
           <span class="row-actions">${r.atrasado ? badge('atrasado') : ''}${icon('right', 'chev')}</span>
         </li>`;
@@ -46,7 +67,8 @@ export function lista({ d, hoje }) {
   return {
     titulo: 'Clientes',
     html: `
-      <header class="page-head"><div><h1>Clientes</h1><p class="muted">${plural(d.clientes.length, 'cliente', 'clientes')}</p></div>${btnNovo}</header>
+      <header class="page-head"><div><h1>Clientes</h1><p class="muted">${plural(d.clientes.length, 'cliente', 'clientes')}${filtro.ativo ? ` na carteira de ${esc(filtro.nome)}` : ''}</p></div>${btnNovo}</header>
+      ${chipsCarteira(query)}
       <div class="toolbar"><label class="search">${icon('search')}<input type="search" placeholder="Buscar por nome, telefone ou CPF" data-filtro-lista="clientes" aria-label="Buscar clientes"></label></div>
       <section class="card"><ul class="list" id="lista-clientes">${linhas}</ul><p class="muted pad sem-resultado" hidden>Nenhum cliente encontrado.</p></section>`,
   };
@@ -64,6 +86,7 @@ export function detalhe({ d, hoje, params }) {
     c.cpf && `<div><dt>CPF</dt><dd>${esc(c.cpf)}</dd></div>`,
     c.end && `<div><dt>Endereço</dt><dd>${esc(c.end)}</dd></div>`,
     c.obs && `<div class="span-2"><dt>Observações</dt><dd>${esc(c.obs)}</dd></div>`,
+    comCarteiras() && `<div><dt>Carteira</dt><dd>${esc(sessao.nomeCarteira(c.carteira))}</dd></div>`,
   ].filter(Boolean).join('');
 
   return {
@@ -115,6 +138,13 @@ export function abrirFormCliente(c = null, callback = null) {
         </div>
         ${campo({ name: 'end', label: 'Endereço', value: c?.end })}
         ${campo({ name: 'obs', label: 'Observações', value: c?.obs, type: 'textarea' })}
+        ${comCarteiras() ? campo({
+          name: 'carteira',
+          label: 'Carteira (quem cuida deste cliente)',
+          value: c?.carteira ?? '',
+          opcoes: [['', 'Você'], ...sessao.funcionarios().filter((f) => f.ativo || f.id === c?.carteira).map((f) => [String(f.id), f.nome])],
+          ajuda: 'O funcionário vê e cobra só os clientes da carteira dele. Os empréstimos do cliente vão junto.',
+        }) : ''}
       </form>`,
     rodape: `<button type="button" class="btn btn-secondary" data-acao="fechar-modal">Cancelar</button>
              <button type="submit" form="form-cliente" class="btn btn-primary">${icon('check')}<span>Salvar</span></button>`,

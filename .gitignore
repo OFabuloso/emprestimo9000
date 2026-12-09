@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# senha do banco, gerada pela instalação
+api/inc/config.php

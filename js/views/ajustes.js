@@ -1,8 +1,8 @@
 // Ajustes e backup: uma lista de opções (título, explicação e botões), em grupos.
 import * as store from '../store.js';
 import { APP } from '../marca.js';
-import { esc, fmtDate, fmtNum, money, parseDecimal, parseMoney, decimalInput, moneyInput, diffDays, plural } from '../format.js';
-import { icon, campo, segmentado, lerForm, mostrarErros, toast, confirmar, baixarArquivo, abrirModal, fecharModal } from '../ui.js';
+import { esc, fmtDate, fmtNum, money, parseDecimal, parseMoney, decimalInput, moneyInput, diffDays, plural, dataLocal } from '../format.js';
+import { icon, campo, segmentado, lerForm, mostrarErros, toast, confirmar, baixarArquivo, abrirModal, fecharModal, copiarTexto } from '../ui.js';
 import { ATRASO } from '../calc.js';
 import * as pwa from '../instalar.js';
 import { VERSAO_ATUAL } from '../novidades.js';
@@ -10,7 +10,12 @@ import { gerarExemplo } from '../exemplo.js';
 import { lerTema, escolherTema } from '../tema.js';
 import { temPin, pinValido, definirPin, conferirPin, tirarPin } from '../pin.js';
 import { planilhaDoApp } from '../xlsx.js';
-import { linkIndicar } from '../nav.js';
+import { linkIndicar, urlIndicacao } from '../nav.js';
+import * as sessao from '../sessao.js';
+import * as sync from '../sync.js';
+import { chamar } from '../api.js';
+import { quando } from './entrar.js';
+import { validarBackup, normalizar } from '../store.js';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -55,7 +60,7 @@ export function render({ d, hoje, render: redesenhar }) {
   const { config } = d;
   const contagem = `${plural(d.clientes.length, 'cliente', 'clientes')}, ${plural(d.emprestimos.length, 'empréstimo', 'empréstimos')}, ${plural(d.pagamentos.length, 'pagamento', 'pagamentos')}`;
 
-  const conta = grupo('Conta', [
+  const contaLocal = () => grupo('Conta', [
     linha({
       ic: 'device',
       titulo: APP.demo ? 'Demonstração neste navegador' : 'Sem conta: tudo fica neste aparelho',
@@ -79,6 +84,51 @@ export function render({ d, hoje, render: redesenhar }) {
       acoes: '<a class="btn btn-sm btn-secondary" href="#/termos">Termos</a><a class="btn btn-sm btn-secondary" href="#/privacidade">Privacidade</a>',
     }),
   ]);
+
+
+  const u = sessao.usuario();
+  const st = sync.estado;
+  const linhaPin = linha({
+    ic: 'lock',
+    titulo: 'PIN para abrir o app',
+    texto: pin
+      ? 'Ligado neste aparelho. O PIN é pedido ao abrir o app e quando você volta depois de 1 minuto fora.'
+      : 'Pede um PIN de 4 a 6 números ao abrir o app neste aparelho, para ninguém ver seus dados se pegar o celular.',
+    acoes: pin ? botao('pin-trocar', 'Trocar') + botao('pin-tirar', 'Tirar', { cls: 'btn-ghost' }) : botao('pin-criar', 'Criar PIN'),
+  });
+  const contaServidor = () => grupo('Conta', [
+    linha({
+      ic: 'users',
+      titulo: esc(u.nome),
+      texto: `${esc(u.email)} · ${u.papel === 'dono' ? `dono de ${esc(sessao.dados().conta.nome || 'sua conta')}` : `funcionário de ${esc(sessao.nomeCarteira(sessao.dados().conta.dono))}`}${u.admin ? ' · administrador' : ''}`,
+      acoes: botao('sair', 'Sair', { cls: 'btn-ghost', ic: 'logout' }),
+    }),
+    linha({ ic: 'key', titulo: 'Senha', texto: 'Trocar a senha tira a conta dos outros aparelhos.', acoes: botao('trocar-senha', 'Trocar senha') }),
+    linha({
+      ic: 'device',
+      titulo: 'Aparelhos conectados',
+      texto: `Sua conta pode ficar aberta em até ${sessao.dados().limites?.aparelhos || 3} aparelhos. Para entrar num 4º, você escolhe qual desconectar.`,
+      acoes: botao('ver-aparelhos', 'Ver aparelhos'),
+    }),
+    linha({
+      ic: 'sync',
+      titulo: 'Sincronização',
+      texto: st.situacao === 'ok'
+        ? `Tudo salvo na sua conta${st.ultima ? ` (${esc(quando(st.ultima.toISOString()))})` : ''}. Sem internet, o app mostra o que já tinha e envia o que você lançar quando voltar.`
+        : st.pendentes ? `${plural(st.pendentes, 'alteração esperando', 'alterações esperando')} para ser enviada${st.pendentes === 1 ? '' : 's'}.` : 'Conferindo com o servidor…',
+      acoes: botao('sincronizar', 'Sincronizar agora'),
+    }),
+    ...(u.admin ? [linha({ ic: 'shield', titulo: 'Contas por indicação', texto: 'Veja quem criou conta, quem indicou, e bloqueie acessos.', acoes: '<a class="btn btn-sm btn-secondary" href="#/admin">Abrir</a>' })] : []),
+    linhaPin,
+    linha({
+      ic: 'file',
+      titulo: 'Termos de Uso e Privacidade',
+      texto: `O ${esc(APP.nome)} é um software de organização: não empresta dinheiro nem intermedia crédito.`,
+      acoes: '<a class="btn btn-sm btn-secondary" href="#/termos">Termos</a><a class="btn btn-sm btn-secondary" href="#/privacidade">Privacidade</a>',
+    }),
+  ]);
+  const conta = sessao.logado() ? contaServidor() : contaLocal();
+  const dono = sessao.ehDono();
 
   const logo = config.logo
     ? `<img class="ajuste-logo" src="${esc(config.logo)}" alt="Sua logo" width="40" height="40">`
@@ -122,12 +172,14 @@ export function render({ d, hoje, render: redesenhar }) {
       texto: 'Automático segue o tema do aparelho.',
       acoes: `<div class="chips" role="radiogroup" aria-label="Tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${tema === k}" class="chip${tema === k ? ' active' : ''}" data-acao="tema" data-tema="${k}">${t}</button>`).join('')}</div>`,
     }),
-    linha({
+    ...(sessao.logado() && !u.codigo ? [] : [linha({
       ic: 'share',
       titulo: 'Indicar para um amigo',
-      texto: `Mande o link do ${esc(APP.nome)} para quem também controla empréstimos.`,
-      acoes: `<a class="btn btn-sm btn-secondary" href="${esc(linkIndicar())}" target="_blank" rel="noopener" data-indicar>${icon('whatsapp')}<span>Indicar</span></a>`,
-    }),
+      texto: sessao.logado()
+        ? `O cadastro é só por indicação: quem recebe o seu link consegue criar a conta. Seu código: <strong class="codigo">${esc(u.codigo)}</strong>`
+        : `Mande o link do ${esc(APP.nome)} para quem também controla empréstimos.`,
+      acoes: `<a class="btn btn-sm btn-secondary" href="${esc(linkIndicar())}" target="_blank" rel="noopener" data-indicar>${icon('whatsapp')}<span>Indicar</span></a>${sessao.logado() ? botao('copiar-indicacao', 'Copiar link', { cls: 'btn-ghost', ic: 'copy' }) : ''}`,
+    })]),
     linhaInstalar(),
   ]);
 
@@ -147,36 +199,40 @@ export function render({ d, hoje, render: redesenhar }) {
     linha({
       ic: 'restore',
       titulo: 'Restaurar backup',
-      texto: 'Troca os dados deste aparelho pelos de um arquivo de backup.',
+      texto: sessao.logado() ? 'Troca todos os dados da conta pelos de um arquivo de backup, em todos os aparelhos e para os funcionários. Serve também para trazer os dados da versão sem conta.' : 'Troca os dados deste aparelho pelos de um arquivo de backup.',
       acoes: `<label class="btn btn-sm btn-secondary">${icon('upload')}<span>Restaurar</span><input type="file" accept="application/json,.json" data-importar hidden></label>`,
     }),
-    APP.demo
+    ...(sessao.logado() ? [] : [APP.demo
       ? linha({ ic: 'users', titulo: 'Recomeçar demonstração', texto: 'Volta aos dados de exemplo do começo.', acoes: botao('recomecar-demo', 'Recomeçar') })
-      : linha({ ic: 'users', titulo: 'Carregar dados de exemplo', texto: 'Clientes e empréstimos de mentira para conhecer o app. Troca os dados atuais.', acoes: botao('carregar-exemplo', 'Carregar') }),
+      : linha({ ic: 'users', titulo: 'Carregar dados de exemplo', texto: 'Clientes e empréstimos de mentira para conhecer o app. Troca os dados atuais.', acoes: botao('carregar-exemplo', 'Carregar') })]),
     linha({
       ic: 'trash',
       titulo: 'Apagar tudo',
-      texto: 'Apaga clientes, empréstimos, pagamentos e lançamentos deste aparelho. Não dá para desfazer.',
+      texto: sessao.logado()
+        ? 'Apaga clientes, empréstimos, pagamentos e lançamentos da conta, em todos os aparelhos. Não dá para desfazer.'
+        : 'Apaga clientes, empréstimos, pagamentos e lançamentos deste aparelho. Não dá para desfazer.',
       acoes: botao('apagar-tudo', 'Apagar tudo', { cls: 'btn-ghost btn-danger-text', attrs: temDados ? '' : 'disabled' }),
       perigo: true,
     }),
   ]);
 
   return {
-    titulo: 'Ajustes e backup',
+    titulo: sessao.logado() ? 'Conta e ajustes' : 'Ajustes e backup',
     estatico: true,
     html: `
-      <header class="page-head"><div><h1>Ajustes e backup</h1><p class="muted">Conta, seu negócio, aparência e seus dados</p></div></header>
-      ${conta}${negocio}${app}${backup}
+      <header class="page-head"><div><h1>${sessao.logado() ? 'Conta e ajustes' : 'Ajustes e backup'}</h1><p class="muted">${dono ? 'Conta, seu negócio, aparência e seus dados' : 'Sua conta e este aparelho'}</p></div></header>
+      ${conta}${dono ? negocio : ''}${app}${dono ? backup : ''}
       <p class="muted center small">${esc(APP.nome)} · versão ${VERSAO_ATUAL} · <a href="#/novidades">Novidades</a></p>`,
     montar(root) {
       root.querySelector('[data-importar]')?.addEventListener('change', async (ev) => {
         const file = ev.target.files?.[0];
         ev.target.value = '';
         if (!file) return;
+        const texto = await file.text();
+        if (sessao.logado()) return restaurarNaConta(file.name, texto, redesenhar);
         const ok = await confirmar({ titulo: 'Restaurar backup', texto: `Os dados atuais serão trocados pelos do arquivo "${file.name}". Continuar?`, ok: 'Restaurar', perigo: true });
         if (!ok) return;
-        const erro = store.importarJSON(await file.text());
+        const erro = store.importarJSON(texto);
         if (erro) toast(erro, { tipo: 'erro' });
         else toast('Backup restaurado.');
       });
@@ -236,6 +292,45 @@ async function entregar(nome, conteudo, tipo, titulo) {
   return 'baixado';
 }
 
+async function restaurarNaConta(nome, texto, redesenhar) {
+  let d;
+  try { d = JSON.parse(texto); } catch { return toast('O arquivo não é um backup válido.', { tipo: 'erro' }); }
+  const erro = validarBackup(d);
+  if (erro) return toast(erro, { tipo: 'erro' });
+  d = normalizar(d);
+  const ok = await confirmar({
+    titulo: 'Restaurar backup na conta',
+    texto: `Todos os dados da conta serão trocados pelos do arquivo "${nome}" (${plural(d.clientes.length, 'cliente', 'clientes')}, ${plural(d.emprestimos.length, 'empréstimo', 'empréstimos')}). Vale para todos os aparelhos e funcionários. Continuar?`,
+    ok: 'Restaurar',
+    perigo: true,
+  });
+  if (!ok) return;
+  const aviso = toast('Enviando o backup para a conta…', { ms: 60000 });
+  try {
+    await sync.substituirConta(d, (feitos, total) => { if (aviso?.querySelector) aviso.querySelector('span')?.replaceChildren(`Enviando o backup para a conta… ${feitos} de ${total}`); });
+    toast('Backup restaurado na conta.');
+  } catch (e) {
+    toast(`Não deu para restaurar: ${e.message}`, { tipo: 'erro', ms: 8000 });
+  } finally {
+    aviso?.remove?.();
+    redesenhar(true);
+  }
+}
+
+function abrirAparelhos(lista, limite) {
+  const itens = lista.map((a) => `
+    <li class="row">
+      <div class="row-main"><span class="ajuste-ic" aria-hidden="true">${icon('device')}</span>
+        <span class="row-text"><strong>${esc(a.nome)}${a.atual ? ' <span class="selo selo-ok">Este aparelho</span>' : ''}</strong><small>Usado por último ${esc(quando(a.visto))} · desde ${esc(dataLocal(a.desde))}</small></span></div>
+      ${a.atual ? '' : `<span class="row-actions"><button type="button" class="btn btn-sm btn-ghost btn-danger-text" data-acao="desconectar-aparelho" data-id="${a.id}">Desconectar</button></span>`}
+    </li>`).join('');
+  abrirModal({
+    titulo: 'Aparelhos conectados',
+    corpo: `<p class="muted">${lista.length} de ${limite} aparelhos. Desconecte os que você não usa mais (ou se perdeu um celular).</p><ul class="list">${itens}</ul>`,
+    rodape: '<button type="button" class="btn btn-secondary" data-acao="fechar-modal">Fechar</button>',
+  });
+}
+
 /* ---------- Janelas ---------- */
 
 const rodapeSalvar = (form, texto = 'Salvar') => `<button type="button" class="btn btn-secondary" data-acao="fechar-modal">Cancelar</button>
@@ -269,6 +364,19 @@ function abrirPin(modo) {
 /* ---------- Formulários ---------- */
 
 export const forms = {
+  async 'senha-conta'(form) {
+    const v = lerForm(form);
+    if (v.nova.length < 8) return mostrarErros(form, { nova: 'Use pelo menos 8 caracteres.' });
+    if (v.nova !== v.repetir) return mostrarErros(form, { repetir: 'As duas senhas não são iguais.' });
+    try {
+      await chamar('senha', { dados: { atual: v.atual, nova: v.nova } });
+      fecharModal();
+      toast('Senha trocada. Os outros aparelhos vão pedir a senha nova.');
+    } catch (e) {
+      if (e.campos) return mostrarErros(form, e.campos);
+      toast(e.message, { tipo: 'erro' });
+    }
+  },
   negocio(form, ctx) {
     const v = lerForm(form);
     store.salvarConfig({ nomeNegocio: v.nomeNegocio.trim(), pix: v.pix.trim() });
@@ -307,6 +415,49 @@ export const forms = {
 /* ---------- Ações ---------- */
 
 export const acoes = {
+  sair: (dados, el, ctx) => ctx.sair(),
+  'trocar-senha'() {
+    abrirModal({
+      titulo: 'Trocar senha',
+      corpo: `<form data-form="senha-conta" id="form-senha-conta" novalidate>
+        ${campo({ name: 'atual', label: 'Senha atual', type: 'password', attrs: 'autocomplete="current-password" autofocus' })}
+        ${campo({ name: 'nova', label: 'Nova senha (8 caracteres ou mais)', type: 'password', attrs: 'autocomplete="new-password"' })}
+        ${campo({ name: 'repetir', label: 'Repita a nova senha', type: 'password', attrs: 'autocomplete="new-password"' })}
+      </form>`,
+      rodape: rodapeSalvar('form-senha-conta', 'Trocar senha'),
+    });
+  },
+  async 'ver-aparelhos'() {
+    try {
+      const r = await chamar('aparelhos');
+      abrirAparelhos(r.aparelhos, r.limite);
+    } catch (e) {
+      toast(e.message, { tipo: 'erro' });
+    }
+  },
+  async 'desconectar-aparelho'({ id }) {
+    const ok = await confirmar({ titulo: 'Desconectar aparelho', texto: 'Esse aparelho sai da conta e apaga os dados guardados nele na próxima vez que abrir o app. Desconectar?', ok: 'Desconectar', perigo: true });
+    if (!ok) return;
+    try {
+      const r = await chamar('desconectar', { dados: { id: Number(id) } });
+      abrirAparelhos(r.aparelhos, r.limite);
+      toast('Aparelho desconectado.');
+    } catch (e) {
+      toast(e.message, { tipo: 'erro' });
+    }
+  },
+  async sincronizar(dados, el, ctx) {
+    try {
+      await sync.sincronizar();
+      toast('Tudo sincronizado.');
+    } catch (e) {
+      toast(e.message, { tipo: 'erro' });
+    }
+    ctx.render(true);
+  },
+  async 'copiar-indicacao'() {
+    if (await copiarTexto(urlIndicacao())) toast('Link de indicação copiado.');
+  },
   async exportar(dados, el, ctx) {
     const json = store.exportarJSON();
     const r = await entregar(`${APP.nome.toLowerCase()}-backup-${ctx.hoje}.json`, json, 'application/json', `Backup ${APP.nome}`);
@@ -395,8 +546,25 @@ export const acoes = {
     ctx.ir('#/painel');
   },
   async 'apagar-tudo'(dados, el, ctx) {
-    const ok = await confirmar({ titulo: 'Apagar tudo', texto: 'Todos os clientes, empréstimos, pagamentos e lançamentos deste aparelho serão apagados. Baixe um backup antes se quiser guardar. Continuar?', ok: 'Apagar tudo', perigo: true });
+    const naConta = sessao.logado();
+    const ok = await confirmar({
+      titulo: 'Apagar tudo',
+      texto: naConta
+        ? 'Todos os clientes, empréstimos, pagamentos e lançamentos da conta serão apagados, em todos os aparelhos e para os funcionários. Baixe um backup antes se quiser guardar. Continuar?'
+        : 'Todos os clientes, empréstimos, pagamentos e lançamentos deste aparelho serão apagados. Baixe um backup antes se quiser guardar. Continuar?',
+      ok: 'Apagar tudo',
+      perigo: true,
+    });
     if (!ok) return;
+    if (naConta) {
+      try {
+        await sync.apagarConta();
+      } catch (e) {
+        return toast(`Não deu para apagar: ${e.message}`, { tipo: 'erro' });
+      }
+      toast('Dados da conta apagados.');
+      return ctx.ir('#/painel');
+    }
     store.apagarTudo();
     toast('Dados apagados.');
     ctx.ir('#/painel');

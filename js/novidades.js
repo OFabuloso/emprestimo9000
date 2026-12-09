@@ -1,6 +1,16 @@
 // O que mudou em cada versão. A primeira da lista é a atual.
 export const NOVIDADES = [
   {
+    versao: '0.7', data: '2026-12-08', titulo: 'Conta, aparelhos e funcionários',
+    itens: [
+      'Login com e-mail e senha, com os dados salvos na sua conta e sincronizados entre aparelhos.',
+      'Cada login funciona em até 3 aparelhos. No 4º, você escolhe qual desconectar.',
+      'Cadastro só por indicação: cada dono tem o próprio link.',
+      'Funcionários e cobradores: até 5, cada um com login e carteira de clientes própria.',
+      'Funciona sem internet: o que você lançar é enviado quando a conexão voltar.',
+    ],
+  },
+  {
     versao: '0.6', data: '2026-12-06', titulo: 'Ajustes e backup',
     itens: [
       'PIN para abrir o app: ninguém vê seus dados se pegar o celular.',

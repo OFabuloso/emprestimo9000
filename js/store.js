@@ -36,6 +36,13 @@ export function vazio() {
 
 let dados = null;
 const ouvintes = new Set();
+let chave = APP.storageKey;
+
+// Com conta no servidor, cada usuário tem a sua cópia guardada neste aparelho.
+export function usarChave(nova) {
+  chave = nova;
+  dados = null;
+}
 
 function storage() {
   try {
@@ -90,7 +97,7 @@ export function carregar() {
   const s = storage();
   let bruto = null;
   try {
-    bruto = s && s.getItem(APP.storageKey);
+    bruto = s && s.getItem(chave);
   } catch {
     bruto = null;
   }
@@ -106,18 +113,55 @@ export function get() {
   return dados || carregar();
 }
 
-function gravar() {
+// remoto=true: mudança que veio do servidor (não precisa ser enviada de volta)
+function gravar(remoto = false) {
   dados.seq = (dados.seq || 0) + 1;
   const s = storage();
   if (s) {
     try {
-      s.setItem(APP.storageKey, JSON.stringify(dados));
+      s.setItem(chave, JSON.stringify(dados));
     } catch (e) {
-      ouvintes.forEach((fn) => fn({ erro: 'Não foi possível salvar no aparelho. O armazenamento pode estar cheio.' }));
+      ouvintes.forEach((fn) => fn({ erro: 'Não foi possível salvar no aparelho. O armazenamento pode estar cheio.', remoto }));
       return;
     }
   }
-  ouvintes.forEach((fn) => fn({}));
+  ouvintes.forEach((fn) => fn({ remoto }));
+}
+
+/* ---------- Dados vindos do servidor ---------- */
+
+export const COLECOES = { cliente: 'clientes', emprestimo: 'emprestimos', pagamento: 'pagamentos', lancamento: 'lancamentos' };
+
+// registros: [{ tipo, id, dados|null }]. completo: a lista é tudo o que existe (o resto sai).
+// manter: chaves "tipo:id" com alteração local ainda não enviada, que não podem ser sobrescritas.
+export function aplicarRemoto(registros, { completo = false, manter = new Set() } = {}) {
+  const atual = get();
+  const novo = { ...atual };
+  for (const col of Object.values(COLECOES)) {
+    novo[col] = completo
+      ? atual[col].filter((x) => manter.has(`${tipoDe(col)}:${x.id}`))
+      : [...atual[col]];
+  }
+  if (completo && !manter.has('config:config')) novo.config = vazio().config;
+  for (const r of registros) {
+    if (manter.has(`${r.tipo}:${r.id}`)) continue;
+    if (r.tipo === 'config') {
+      if (r.dados) novo.config = { ...vazio().config, ...r.dados };
+      continue;
+    }
+    const col = COLECOES[r.tipo];
+    if (!col) continue;
+    const i = novo[col].findIndex((x) => x.id === r.id);
+    if (!r.dados) { if (i > -1) novo[col].splice(i, 1); }
+    else if (i > -1) novo[col][i] = r.dados;
+    else novo[col].push(r.dados);
+  }
+  dados = normalizar(novo);
+  gravar(true);
+}
+
+function tipoDe(col) {
+  return Object.keys(COLECOES).find((k) => COLECOES[k] === col);
 }
 
 export function onChange(fn) {
@@ -144,6 +188,8 @@ export function salvarCliente(c) {
       end: String(c.end || '').trim(),
       obs: String(c.obs || '').trim(),
     };
+    // carteira: id do funcionário que cuida do cliente (null = o dono); só muda quando vem no formulário
+    if (c.carteira !== undefined) limpo.carteira = c.carteira === '' || c.carteira === null ? null : Number(c.carteira);
     if (c.id) {
       const i = d.clientes.findIndex((x) => x.id === c.id);
       if (i > -1) d.clientes[i] = { ...d.clientes[i], ...limpo };

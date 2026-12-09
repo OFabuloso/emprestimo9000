@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do app para abrir sem internet.
 // Ao mudar qualquer arquivo do app, aumente VERSAO para os aparelhos baixarem a nova versão.
-const VERSAO = 'v8';
+const VERSAO = 'v9';
 const CACHE = `emprestimo9000-${VERSAO}`;
 const ARQUIVOS = [
   './',
@@ -9,6 +9,7 @@ const ARQUIVOS = [
   'css/app.css',
   'css/menu.css',
   'css/ajustes.css',
+  'css/conta.css',
   'fonts/archivo.woff2',
   'fonts/newsreader.woff2',
   'js/app.js',
@@ -26,6 +27,12 @@ const ARQUIVOS = [
   'js/views/emprestimos.js',
   'js/views/painel.js',
   'js/nav.js',
+  'js/views/admin.js',
+  'js/views/equipe.js',
+  'js/views/entrar.js',
+  'js/sync.js',
+  'js/sessao.js',
+  'js/api.js',
   'js/views/legal.js',
   'js/xlsx.js',
   'js/pin.js',
@@ -58,7 +65,10 @@ self.addEventListener('activate', (e) => {
 // Arquivos do app: responde do cache e atualiza em segundo plano.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // o servidor (login e dados) vai sempre direto para a rede, nunca para o cache
+  if (url.pathname.includes('/api/')) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const salvo = await cache.match(req, { ignoreSearch: true });

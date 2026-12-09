@@ -1,0 +1,95 @@
+/* Conta: telas de entrar e cadastro, aparelhos conectados, funcionários e carteiras. */
+
+/* ---------- Telas sem login ---------- */
+body.tela-entrada .sidebar,
+body.tela-entrada .topbar,
+body.tela-entrada .tabbar,
+body.tela-entrada .fab,
+body.tela-entrada .menu-fundo { display: none !important; }
+body.tela-entrada .app { display: block; }
+body.tela-entrada .view { max-width: 460px; padding: max(32px, env(safe-area-inset-top)) 16px 48px; }
+
+.entrada { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+.entrada-marca { display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--serif); font-size: 1.4rem; color: var(--text); }
+.entrada-marca img { border-radius: 14px; }
+.entrada-card { padding: 26px 22px; }
+.entrada-card h1 { font-size: 1.6rem; margin: 0 0 4px; }
+.entrada-card > p.muted { margin: 0 0 18px; }
+.entrada-card form { display: flex; flex-direction: column; gap: 4px; }
+.entrada-card .btn-block { margin-top: 14px; }
+.entrada-rodape { text-align: center; margin: 0; font-size: .9rem; }
+.btn-block { width: 100%; justify-content: center; }
+.linha-entre { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .9rem; margin-top: 2px; }
+.check-linha { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); cursor: pointer; margin: 6px 0; }
+.check-linha input { width: 18px; height: 18px; accent-color: var(--brand); }
+.form-erro { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--danger-bg); color: var(--danger); font-size: .92rem; }
+.aviso-entrada { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: .92rem; }
+.aviso-entrada .ic { width: 18px; height: 18px; margin-top: 1px; }
+.convite-info { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: .92rem; }
+.convite-info.ok { background: var(--ok-bg); color: var(--ok); }
+.convite-info.erro { background: var(--danger-bg); color: var(--danger); }
+.convite-info .ic { width: 18px; height: 18px; }
+
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; animation: girar .7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+/* ---------- Escolha do aparelho a desconectar ---------- */
+.aparelhos-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.aparelho-opcao {
+  display: grid; grid-template-columns: auto 40px 1fr; align-items: center; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface);
+}
+.aparelho-opcao:has(input:checked) { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.aparelho-opcao input { width: 18px; height: 18px; accent-color: var(--danger); }
+.aparelho-texto { display: flex; flex-direction: column; min-width: 0; }
+.aparelho-texto small { color: var(--muted); font-size: .84rem; }
+
+/* ---------- Status da sincronização (rodapé do menu) ---------- */
+.status-ponto.status-erro { background: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent); }
+.status-ponto.status-enviando { background: var(--brand); animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes pulsar { 50% { opacity: .35; } }
+
+/* ---------- Funcionários ---------- */
+.equipe-regras { padding: 18px 20px; }
+.equipe-regras p { margin: 0 0 8px; font-weight: 600; }
+.equipe-regras ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.equipe-regras li + li { margin-top: 6px; }
+.equipe-regras strong { color: var(--text); }
+.row-apagada .row-text strong, .row-apagada .avatar { opacity: .55; }
+
+.carteiras { display: grid; gap: 10px; padding: 0 16px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.carteira {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 8px; padding: 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+}
+.carteira:hover { text-decoration: none; border-color: var(--line-strong); }
+.carteira-topo { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.carteira-topo small { color: var(--muted); font-size: .8rem; }
+.carteira-num { display: flex; flex-direction: column; min-width: 0; }
+.carteira-num small { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.carteira-num b { font-family: var(--serif); font-weight: 550; font-size: .98rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.carteira-num b.ok { color: var(--ok); }
+.carteira-num b.perigo { color: var(--danger); }
+
+.carteira-chips { margin: 0 0 12px; flex-wrap: wrap; }
+.carteira-chips .chip:hover { text-decoration: none; }
+.tag-carteira { color: var(--brand); font-weight: 600; }
+
+.codigo { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; color: var(--text); }
+.senha-mostrada {
+  margin: 14px 0; padding: 14px; border-radius: 12px; background: var(--surface-2); text-align: center;
+  font: 600 1.4rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; user-select: all;
+}
+
+/* ---------- Funcionário: o que é só do dono não aparece ---------- */
+body[data-papel="funcionario"] [data-acao="excluir-cliente"],
+body[data-papel="funcionario"] [data-acao="excluir-emprestimo"],
+body[data-papel="funcionario"] [data-acao="excluir-pagamento"],
+body[data-papel="funcionario"] [data-acao="restaurar-mensagens"],
+body[data-papel="funcionario"] [data-form="mensagens-modelos"],
+body[data-papel="funcionario"] a[href$="/editar"],
+body[data-papel="funcionario"] .danger-zone { display: none !important; }

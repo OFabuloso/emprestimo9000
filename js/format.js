@@ -190,3 +190,9 @@ export function somarMes(mes, delta) {
 }
 
 export const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+// Data e hora vindas do servidor (UTC, ISO) mostradas no fuso do aparelho.
+export function dataLocal(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR');
+}
