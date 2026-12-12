@@ -55,7 +55,7 @@ srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORTA}', '-t', RAIZ], env=env,
 time.sleep(0.8)
 try:
     print('instalação')
-    r = requests.get(API + 'status'); ok(r.json() == {'app': 'emprestimo9000', 'versao': '0.7', 'instalado': False}, f'status antes: {r.text}')
+    r = requests.get(API + 'status'); ok(r.json() == {'app': 'emprestimo9000', 'versao': '0.8', 'instalado': False}, f'status antes: {r.text}')
     r = requests.get(API + 'eu'); ok(r.status_code == 503, 'sem instalar responde 503')
     form = dict(db_host=DB['host'], db_porta='3306', db_nome=DB['nome'], db_usuario=DB['usuario'], db_senha='errada', site=BASE,
                 remetente='', nome='Ana Admin', negocio='Crédito Ana', email='Ana@Teste.com', senha='senha-da-ana')

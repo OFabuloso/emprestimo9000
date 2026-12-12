@@ -2,7 +2,7 @@
 // Base do servidor: configuração, banco, respostas JSON, sessão e proteções.
 declare(strict_types=1);
 
-const E9K_VERSAO = '0.7';
+const E9K_VERSAO = '0.8';
 const LIMITE_APARELHOS = 3;
 const LIMITE_FUNCIONARIOS = 5;
 const SESSAO_DIAS = 60;
@@ -299,7 +299,7 @@ function enviarEmail(string $para, string $assunto, string $texto): bool
         if ($arq = getenv('E9K_EMAIL_ARQUIVO')) file_put_contents($arq, "Para: $para\nAssunto: $assunto\n\n$texto");
         return false;
     }
-    $nome = config()['nome_app'] ?? 'Emprestimo9000';
+    $nome = config()['nome_app'] ?? 'MutuoApp';
     $cab = [
         'From' => sprintf('=?UTF-8?B?%s?= <%s>', base64_encode($nome), $de),
         'Reply-To' => $de,

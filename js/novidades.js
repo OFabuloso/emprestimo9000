@@ -1,6 +1,13 @@
 // O que mudou em cada versão. A primeira da lista é a atual.
 export const NOVIDADES = [
   {
+    versao: '0.8', data: '2026-12-12', titulo: 'Novo nome: MutuoApp',
+    itens: [
+      'O app agora se chama MutuoApp, com ícone novo.',
+      'Nada muda nos seus dados: clientes, empréstimos e pagamentos continuam iguais.',
+    ],
+  },
+  {
     versao: '0.7', data: '2026-12-08', titulo: 'Conta, aparelhos e funcionários',
     itens: [
       'Login com e-mail e senha, com os dados salvos na sua conta e sincronizados entre aparelhos.',

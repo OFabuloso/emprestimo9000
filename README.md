@@ -1,7 +1,9 @@
-# Emprestimo9000
+# MutuoApp
 
 App web para controlar empréstimos: clientes, parcelas, juros, atrasos e cobrança pelo WhatsApp.
 Funciona no celular e no computador, pode ser instalado como app (PWA) e abre sem internet.
+
+> O protótipo se chamava Emprestimo9000. As chaves internas continuam com o nome antigo de propósito (dados salvos no navegador `emprestimo9000:*`, cookie `e9k_sessao`, cabeçalho `X-E9K`, resposta `app: emprestimo9000` da API e o nome do repositório), para ninguém perder dados nem precisar reinstalar.
 
 Há duas formas de usar, com o mesmo código:
 

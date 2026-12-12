@@ -64,7 +64,7 @@ export function secaoInstalar() {
     return '<p>Você está usando o app instalado. Ele abre pelo ícone na tela inicial e funciona sem internet.</p>';
   }
   return `
-    <p>O Emprestimo9000 pode ser instalado no celular direto do navegador, sem loja de aplicativos. Ele ganha um ícone na tela inicial, abre em tela cheia e funciona sem internet.</p>
+    <p>O MutuoApp pode ser instalado no celular direto do navegador, sem loja de aplicativos. Ele ganha um ícone na tela inicial, abre em tela cheia e funciona sem internet.</p>
     ${podeInstalar() ? `<button type="button" class="btn btn-primary" data-acao="instalar">${icon('download')}<span>Instalar neste aparelho</span></button>` : ''}
     <ul class="passos">
       <li><strong>iPhone:</strong> ${PASSOS_IOS}</li>
