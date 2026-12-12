@@ -1,4 +1,4 @@
-# Servidor do Emprestimo9000
+# Servidor do MutuoApp
 Options -Indexes
 DirectoryIndex index.php
 

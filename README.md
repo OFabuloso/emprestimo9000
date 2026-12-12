@@ -1,7 +1,9 @@
-# Emprestimo9000
+# MutuoApp
 
 App web para controlar empréstimos: clientes, parcelas, juros, atrasos e cobrança pelo WhatsApp.
 Funciona no celular e no computador, pode ser instalado como app (PWA) e abre sem internet.
+
+> O protótipo se chamava Emprestimo9000. As chaves internas continuam com o nome antigo de propósito (dados salvos no navegador `emprestimo9000:*`, cookie `e9k_sessao`, cabeçalho `X-E9K`, resposta `app: emprestimo9000` da API e o nome do repositório), para ninguém perder dados nem precisar reinstalar.
 
 Há duas formas de usar, com o mesmo código:
 
@@ -147,7 +149,7 @@ tests/                  testes com node --test
 - **Nome:** `js/marca.js`, `index.html` (título) e `manifest.webmanifest`.
 - **Cores:** variáveis no começo de `css/app.css`, para tema claro e escuro. A cor da marca (`--brand`) vale só para botões e navegação, o latão (`--accent`) só para fios decorativos; verde, vermelho e amarelo ficam para pago, atrasado e vence hoje.
 - **Fontes:** `fonts/newsreader.woff2` (títulos e valores, variável `--serif`) e `fonts/archivo.woff2` (o resto, `--font`).
-- **Ícone:** `icons/icon.svg` e os PNGs em `icons/`.
+- **Logo e ícone:** `icons/logo.svg` é o logo sozinho, com fundo transparente (azul-escuro `#161d28` e cobre `#b56744`), para documentos e PDFs. `icons/icon.svg` é o ícone com o fundo claro `#f6f4f0`, e `icons/icon-maskable.svg` a versão para Android, com o logo menor para caber na zona segura. Os PNGs em `icons/` saem desses SVGs (o `icon-180.png`, do iPhone, sem cantos arredondados).
 
 Ao mudar qualquer arquivo depois de publicado, aumente `VERSAO` em `sw.js`. Assim os aparelhos baixam a versão nova.
 
