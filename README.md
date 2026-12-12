@@ -149,7 +149,7 @@ tests/                  testes com node --test
 - **Nome:** `js/marca.js`, `index.html` (título) e `manifest.webmanifest`.
 - **Cores:** variáveis no começo de `css/app.css`, para tema claro e escuro. A cor da marca (`--brand`) vale só para botões e navegação, o latão (`--accent`) só para fios decorativos; verde, vermelho e amarelo ficam para pago, atrasado e vence hoje.
 - **Fontes:** `fonts/newsreader.woff2` (títulos e valores, variável `--serif`) e `fonts/archivo.woff2` (o resto, `--font`).
-- **Ícone:** `icons/icon.svg` e os PNGs em `icons/`.
+- **Logo e ícone:** `icons/logo.svg` é o logo sozinho, com fundo transparente (azul-escuro `#161d28` e cobre `#b56744`), para documentos e PDFs. `icons/icon.svg` é o ícone com o fundo claro `#f6f4f0`, e `icons/icon-maskable.svg` a versão para Android, com o logo menor para caber na zona segura. Os PNGs em `icons/` saem desses SVGs (o `icon-180.png`, do iPhone, sem cantos arredondados).
 
 Ao mudar qualquer arquivo depois de publicado, aumente `VERSAO` em `sw.js`. Assim os aparelhos baixam a versão nova.
 

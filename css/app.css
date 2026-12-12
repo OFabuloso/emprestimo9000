@@ -180,6 +180,7 @@ body { overflow-x: clip; }
 }
 .brand:hover { text-decoration: none; }
 .brand img { border-radius: 9px; }
+.brand img:not(.logo-propria) { box-shadow: 0 0 0 1px var(--line-strong); } /* contorno fino: o ícone tem fundo claro */
 .tag-demo {
   font-family: var(--font); font-size: .66rem; font-weight: 600; letter-spacing: .02em;
   padding: 1px 8px; border-radius: 99px; color: var(--accent-texto);

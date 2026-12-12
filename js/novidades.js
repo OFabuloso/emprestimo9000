@@ -3,7 +3,7 @@ export const NOVIDADES = [
   {
     versao: '0.8', data: '2026-12-12', titulo: 'Novo nome: MutuoApp',
     itens: [
-      'O app agora se chama MutuoApp, com ícone novo.',
+      'O app agora se chama MutuoApp, com logo novo.',
       'Nada muda nos seus dados: clientes, empréstimos e pagamentos continuam iguais.',
     ],
   },
