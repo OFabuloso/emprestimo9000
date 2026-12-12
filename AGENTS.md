@@ -14,7 +14,6 @@ App web para quem empresta dinheiro controlar clientes, empréstimos, parcelas, 
 - **Público:** donos de pequenos negócios de empréstimo e seus cobradores, a maioria usando o **celular**. Os textos da interface são simples, diretos e em português do Brasil, sem jargão técnico.
 - **Plataforma:** PWA (instala pelo navegador, abre sem internet), funciona no celular e no computador.
 - **Nome:** **MutuoApp** a partir da versão 0.8. O protótipo se chamava **Emprestimo9000**.
-  - A troca de nome está no pull request #1 (branch `nome-mutuoapp`). Enquanto ele não for aceito, o código em `main` ainda mostra "Emprestimo9000".
   - As **chaves internas continuam com o nome antigo de propósito** e não devem ser renomeadas: `emprestimo9000:*` no `localStorage`, cookie `e9k_sessao`, cabeçalho `X-E9K`, resposta `app: "emprestimo9000"` da API, constante `E9K_VERSAO`, variáveis `E9K_*` e o nome do repositório. Renomear qualquer uma delas faz os usuários perderem dados ou sessões.
 - **Referência de funcionalidades:** o app foi planejado a partir de uma engenharia reversa de `pro.kitsprontos.app`. **Não copie** código, textos, nome, logo nem cores de lá; use só como referência do que o produto precisa fazer.
 
@@ -112,7 +111,9 @@ api/inc/equipe.php      funcionários (dono) e contas (administrador)
 api/inc/.htaccess       bloqueia a pasta inc/ ao navegador
 
 tests/                  unitários (node --test) e tests/servidor/teste_api.py
-icons/, fonts/, screenshots/   ícones do PWA, fontes Newsreader e Archivo (OFL), capturas do manifest
+icons/logo.svg          logo sozinho, fundo transparente (azul-escuro #161d28 e cobre #b56744), para documentos e PDFs
+icons/icon.svg          ícone com fundo claro #f6f4f0; icon-maskable.svg é a versão do Android; os PNGs saem desses SVGs
+fonts/, screenshots/    fontes Newsreader e Archivo (OFL) e capturas de tela do manifest
 ```
 
 ---
@@ -426,10 +427,9 @@ PHP 8.1+ (usa `never`, `match`, `array_is_list`) com PDO MySQL. Sem framework e 
 ## 10. Estado atual e pendências
 
 - **Versões:**
-  - versão 0.7 em `main`: conta, 3 aparelhos, indicação, funcionários, sem internet;
-  - versão 0.8 (nome MutuoApp e logo) no pull request #1.
+  - versão 0.7: conta, 3 aparelhos, indicação, funcionários, sem internet;
+  - versão 0.8 (atual, em `main`): nome MutuoApp e logo novo.
 - **Pendências do dono:**
-  - aceitar o pull request #1;
   - registrar o domínio (conferir `mutuoapp.com.br` no Registro.br e a marca no INPI);
   - instalar na Hostinger;
   - informar WhatsApp e e-mail de suporte (`APP.suporte` em `js/marca.js`);
@@ -437,6 +437,6 @@ PHP 8.1+ (usa `never`, `match`, `array_is_list`) com PDO MySQL. Sem framework e 
   - pedir revisão dos Termos e da Privacidade a um advogado.
 - **Ideias combinadas para depois:**
   - planos pagos (acesso vitalício, PRO);
-  - contrato, nota promissória e recibo em PDF com a logo (`icons/logo.svg`, que vem com o pull request #1);
+  - contrato, nota promissória e recibo em PDF com a logo (`icons/logo.svg`);
   - trocar a cor de destaque (latão `--accent`) pelo cobre do logo.
 - **Fora de escopo por enquanto:** pagamentos dentro do app e envio automático de mensagens (o app só abre o WhatsApp com o texto; quem envia é a pessoa).
