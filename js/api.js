@@ -56,7 +56,7 @@ export async function chamar(acao, { dados, params, metodo = dados ? 'POST' : 'G
   return corpo;
 }
 
-// Existe servidor do Emprestimo9000 neste endereço? (No GitHub Pages e nas demonstrações, não.)
+// Existe servidor do MutuoApp neste endereço? (No GitHub Pages e nas demonstrações, não.)
 export async function temServidor() {
   try {
     const r = await chamar('status', { tempo: 5000 });

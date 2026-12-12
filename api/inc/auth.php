@@ -223,7 +223,7 @@ function acaoEsqueci(): never
         db()->prepare('INSERT INTO recuperacoes (token_hash, usuario_id, expira_em) VALUES (?, ?, ?)')
             ->execute([hash('sha256', $token), $u['id'], gmdate('Y-m-d H:i:s', time() + 3600)]);
         $link = enderecoSite() . '#/redefinir?token=' . $token;
-        $nomeApp = config()['nome_app'] ?? 'Emprestimo9000';
+        $nomeApp = config()['nome_app'] ?? 'MutuoApp';
         enviarEmail($email, "Criar nova senha no $nomeApp",
             "Olá, {$u['nome']}.\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n\n$link\n\nSe não foi você que pediu, ignore este e-mail: sua senha continua a mesma.\n");
     }

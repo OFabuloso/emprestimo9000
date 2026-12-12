@@ -57,7 +57,7 @@ if (instalado()) {
             }
             if (!$erros) {
                 $conteudo = "<?php\n// Gerado pela instalação em " . gmdate('Y-m-d H:i') . " UTC. Não envie este arquivo para o GitHub.\nreturn "
-                    . var_export(['db' => $db, 'site' => $site, 'email_remetente' => $remetente, 'nome_app' => 'Emprestimo9000'], true) . ";\n";
+                    . var_export(['db' => $db, 'site' => $site, 'email_remetente' => $remetente, 'nome_app' => 'MutuoApp'], true) . ";\n";
                 if (file_put_contents($arquivoConfig, $conteudo, LOCK_EX) === false) {
                     $erros[] = 'Não deu para gravar api/inc/config.php. Confira as permissões da pasta api/inc.';
                 } else {
@@ -76,7 +76,7 @@ if (instalado()) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Instalar Emprestimo9000</title>
+<title>Instalar MutuoApp</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; background: #f4f5f7; color: #1b2233; margin: 0; padding: 24px; }
   main { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #e2e5eb; border-radius: 16px; padding: 28px; }
@@ -95,7 +95,7 @@ if (instalado()) {
 <main>
 <?php if ($feito === 'ja'): ?>
   <h1>Já está instalado</h1>
-  <p>O servidor do Emprestimo9000 já foi configurado. Esta página não faz mais nada.</p>
+  <p>O servidor do MutuoApp já foi configurado. Esta página não faz mais nada.</p>
   <a class="botao" href="../">Abrir o app</a>
 <?php elseif ($feito === 'agora'): ?>
   <h1>Pronto!</h1>
@@ -103,7 +103,7 @@ if (instalado()) {
   <p>Entre no app com o e-mail e a senha que você acabou de cadastrar. O seu link de indicação fica em <strong>Ajustes</strong>.</p>
   <a class="botao" href="../">Abrir o app</a>
 <?php else: ?>
-  <h1>Instalar o Emprestimo9000</h1>
+  <h1>Instalar o MutuoApp</h1>
   <p>Preencha uma vez só. Os dados do banco estão no painel da Hostinger, em <strong>Bancos de dados → Gerenciamento</strong>.</p>
   <?php foreach ($erros as $e): ?><div class="erro"><?= $h($e) ?></div><?php endforeach; ?>
   <form method="post" autocomplete="off">
