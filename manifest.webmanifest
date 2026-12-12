@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Emprestimo9000",
-  "short_name": "Emprestimo9000",
+  "name": "MutuoApp",
+  "short_name": "MutuoApp",
   "description": "Controle de empréstimos: clientes, parcelas, juros, atrasos e cobrança pelo WhatsApp.",
   "lang": "pt-BR",
   "dir": "ltr",

@@ -52,7 +52,7 @@ body.bloqueado > :not(.bloqueio):not(dialog):not(#toasts) { visibility: hidden !
 }
 .bloqueio-caixa:focus { outline: none; }
 .bloqueio-caixa { display: flex; flex-direction: column; align-items: center; width: min(320px, 100%); text-align: center; }
-.bloqueio-logo { width: 56px; height: 56px; border-radius: 15px; object-fit: contain; }
+.bloqueio-logo { width: 56px; height: 56px; border-radius: 15px; object-fit: contain; box-shadow: 0 0 0 1px var(--line-strong); }
 .bloqueio-nome { margin: 10px 0 0; font-family: var(--serif); font-size: 1.15rem; color: var(--text); }
 .bloqueio h2 { margin: 18px 0 16px; font-weight: 550; color: var(--muted); }
 .pin-pontos { display: flex; gap: 14px; height: 16px; }
